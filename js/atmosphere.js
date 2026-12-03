@@ -18,8 +18,8 @@
   if (curtain) {
     const lift = () => {
       curtain.classList.add("lifted");
-      // stop the leaf animating once it is out of sight
-      setTimeout(() => curtain.remove(), 1200);
+      // the two cloud banks take 1.5s to clear the screen
+      setTimeout(() => curtain.remove(), 1700);
     };
     if (reduceMotion) {
       curtain.remove();
@@ -35,41 +35,47 @@
   if (reduceMotion) return;
 
   /* ---------------- Grass along the foot of the hero ----------------
-     Blades are generated rather than hand-drawn so each one can carry
-     its own period and phase — a hand-drawn strip sways as one slab,
-     which reads as fabric instead of grass. */
+     The field is cut into vertical columns. Each column sways on its own
+     CSS animation, phase-shifted by its position, so a wave of wind visibly
+     rolls across the meadow. Each column is also a spring the cursor can
+     push (see "cursor wind" below). Every moving piece is a composited
+     transform — nothing in the field is ever repainted. */
   const grass = document.getElementById("grass");
   let grassGust = null;
+  let grassCols = [];
   if (grass) {
     const W = 1200;
     const H = 200;
-    const COUNT = small ? 26 : 46;
-    // three layers, each swaying as one composited plane at its own pace
-    const layers = [[], [], []];
+    const COLS = small ? 8 : 16;
+    const COUNT = small ? 30 : 64;
+    const colW = W / COLS;
+    const back = Array.from({ length: COLS }, () => []);
+    const front = Array.from({ length: COLS }, () => []);
 
     for (let i = 0; i < COUNT; i++) {
       const x = (i / COUNT) * W + (Math.random() - 0.5) * 14;
-      const h = 58 + Math.random() * 108;          // blade height
-      const lean = (Math.random() - 0.5) * 46;     // how far the tip leans
-      const width = 3 + Math.random() * 5;
+      const isBack = i % 2 === 0;
+      const h = (isBack ? 46 : 64) + Math.random() * (isBack ? 80 : 104);
+      const lean = (Math.random() - 0.5) * 46;
+      const width = (isBack ? 2.5 : 3.5) + Math.random() * 4.5;
       // roots sit at varying depths below the clip edge, so the bases never
       // line up into a visible straight seam across the page
       const root = H + 6 + Math.random() * 22;
-      // stroke is currentColor so the whole field can re-tint per theme
-      const shade = 0.24 + Math.random() * 0.4;
-
-      layers[i % 3].push(
-        `<path d="M${x.toFixed(1)} ${root.toFixed(1)} Q ${(x + lean * 0.35).toFixed(1)} ${(H - h * 0.55).toFixed(1)} ${(x + lean).toFixed(1)} ${(H - h).toFixed(1)}"
-           stroke="currentColor" stroke-opacity="${shade.toFixed(2)}" stroke-width="${width.toFixed(1)}"
-           stroke-linecap="round" fill="none"/>`
+      const shade = (isBack ? 0.16 : 0.3) + Math.random() * 0.34;
+      const col = Math.min(COLS - 1, Math.max(0, Math.floor(x / colW)));
+      (isBack ? back : front)[col].push(
+        `<path d="M${x.toFixed(1)} ${root.toFixed(1)} Q ${(x + lean * 0.35).toFixed(1)} ${(H - h * 0.55).toFixed(1)} ${(x + lean).toFixed(1)} ${(H - h).toFixed(1)}" stroke="currentColor" stroke-opacity="${shade.toFixed(2)}" stroke-width="${width.toFixed(1)}" stroke-linecap="round" fill="none"/>`
       );
     }
 
-    grass.innerHTML =
-      `<div class="grass-gust">${layers
-        .map((paths) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>`)
-        .join("")}</div>`;
+    const svg = (cls, c, paths) =>
+      `<svg class="${cls}" viewBox="${(c * colW).toFixed(1)} 0 ${colW.toFixed(1)} ${H}" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg>`;
+
+    grass.innerHTML = `<div class="grass-gust">${Array.from({ length: COLS }, (_, c) =>
+      `<div class="gcol" style="--c:${c};left:${((c * 100) / COLS).toFixed(4)}%;width:${(100 / COLS).toFixed(4)}%">${svg("g-back", c, back[c])}${svg("g-front", c, front[c])}</div>`
+    ).join("")}</div>`;
     grassGust = grass.firstElementChild;
+    grassCols = Array.from(grass.querySelectorAll(".gcol")).map((el, i) => ({ el, i, a: 0, v: 0 }));
   }
 
   /* ---------------- Dust motes ---------------- */
@@ -81,6 +87,10 @@
     drift.className = "dust-drift";
     dust.appendChild(drift);
     dustDrift = drift;
+    // the cursor's wind rides on its own wrapper, so it never fights the gusts
+    const push = document.createElement("div");
+    push.className = "dust-push";
+    drift.appendChild(push);
 
     const COUNT = small ? 10 : 20;
     for (let i = 0; i < COUNT; i++) {
@@ -93,7 +103,7 @@
       m.style.setProperty("--peak", (0.35 + Math.random() * 0.5).toFixed(2));
       m.style.animationDuration = `${18 + Math.random() * 26}s`;
       m.style.animationDelay = `${-Math.random() * 40}s`;
-      drift.appendChild(m);
+      drift.lastElementChild.appendChild(m);
     }
   }
 
@@ -163,5 +173,79 @@
       windTimer = setTimeout(gust, 1800);
     }
   });
+
+  /* ---------------- Cursor wind ----------------
+     Your pointer is the wind. Moving it sideways pushes the dust and the
+     falling leaves; sweeping it through the meadow parts the grass, which
+     springs back and settles with a little wobble. One rAF loop, awake only
+     while something is still moving; it writes transforms and nothing else. */
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (finePointer && (grassCols.length || dustDrift)) {
+    const dustPush = dust && dust.querySelector(".dust-push");
+    let leafPush = null;
+    let px = -1e5, py = -1e5;
+    let lastX = null, lastT = 0;
+    let vx = 0;                 // smoothed horizontal speed, px per ms
+    let push = 0, pushV = 0;    // shared drift for dust and leaves, px
+    let raf = 0;
+
+    const clamp = (n, lo, hi) => (n < lo ? lo : n > hi ? hi : n);
+
+    const step = () => {
+      raf = 0;
+      let busy = false;
+      vx *= 0.9;
+      if (Math.abs(vx) > 0.004) busy = true;
+
+      if (grassCols.length) {
+        const r = grass.getBoundingClientRect();
+        const visible = r.bottom > 0 && r.top < window.innerHeight;
+        // how close the pointer is to the meadow, 0..1
+        const nearY = py < r.top - 220 || py > r.bottom + 60 ? 0
+          : py < r.top ? 1 - (r.top - py) / 220 : 1;
+        const colW = r.width / grassCols.length;
+        for (const c of grassCols) {
+          const dx = r.left + (c.i + 0.5) * colW - px;
+          const fall = nearY * Math.exp(-(dx * dx) / 26000);       // ~115px reach
+          // lean with the motion, and part away from where the pointer is
+          const target = clamp(vx * 16 * fall + Math.sign(dx) * fall * 9, -26, 26);
+          c.v = (c.v + (target - c.a) * 0.14) * 0.8;
+          c.a += c.v;
+          if (Math.abs(c.a) > 0.04 || Math.abs(c.v) > 0.04) busy = true;
+          if (visible) c.el.style.transform = `skewX(${(-c.a).toFixed(2)}deg)`;
+        }
+      }
+
+      // dust and leaves drift a little behind the hand, then ease home
+      const pushTarget = clamp(vx * 70, -70, 70);
+      pushV = (pushV + (pushTarget - push) * 0.05) * 0.86;
+      push += pushV;
+      if (Math.abs(push) > 0.1 || Math.abs(pushV) > 0.1) busy = true;
+      const t = `translate3d(${push.toFixed(1)}px, 0, 0)`;
+      if (dustPush) dustPush.style.transform = t;
+      leafPush = leafPush || document.querySelector(".leaf-push");
+      if (leafPush) leafPush.style.transform = t;
+
+      if (busy) raf = requestAnimationFrame(step);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+    window.addEventListener("pointermove", (e) => {
+      if (lastX !== null) {
+        const dt = Math.max(8, e.timeStamp - lastT);
+        vx = vx * 0.65 + ((e.clientX - lastX) / dt) * 0.35;
+      }
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      px = e.clientX;
+      py = e.clientY;
+      wake();
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => {
+      px = py = -1e5;
+      lastX = null;
+      wake();
+    });
+  }
 
 })();

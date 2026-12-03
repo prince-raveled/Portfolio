@@ -89,7 +89,10 @@ body {
   background: var(--ground);
   color: var(--ink-body);
   line-height: 1.65;
-  overflow-x: hidden;
+  /* clip, not hidden: "hidden" quietly makes <body> its own scroll container,
+     and every view()-driven animation then measured against the whole page
+     instead of the screen */
+  overflow-x: clip;
   transition: background 0.8s var(--ease-soft), color 0.8s var(--ease-soft);
 }
 
@@ -194,19 +197,28 @@ h1, h2, h3 { color: var(--ink); line-height: 1.1; font-weight: 400; }
   display: inline-block;
   white-space: nowrap;
 }
+/* Letters arrive on the wind: each one is carried in from the left on a
+   slight tumble and settles into place, staggered so the gust visibly
+   travels along the word. The outer .ch is left free for the cursor (the
+   hero name lifts as the pointer passes over it). */
 [data-split] .ch {
   display: inline-block;
-  overflow: hidden;
   vertical-align: bottom;
+  transform-origin: 50% 80%;
 }
 [data-split] .ch-i {
   display: inline-block;
-  transform: translateY(110%) rotate(4deg);
+  opacity: 0;
+  transform: translate3d(-0.7em, -0.32em, 0) rotate(-28deg) scale(0.82);
+  transform-origin: 50% 80%;
 }
 [data-split].is-in .ch-i {
-  transform: translateY(0) rotate(0deg);
-  transition: transform 0.95s var(--ease-soft);
-  transition-delay: calc(var(--i) * 26ms);
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 1.15s cubic-bezier(.2, .9, .25, 1.12),
+    opacity 0.5s ease;
+  transition-delay: calc(var(--i) * 34ms);
 }
 
 [data-fade], [data-rise] { opacity: 0; transform: translateY(28px); }
@@ -821,6 +833,10 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   padding: clamp(1.4rem, 3vw, 2.2rem) 0 clamp(2.6rem, 5vw, 4rem);
   overflow: hidden;
   background: var(--film);
+  /* frames sit on a curved screen around the viewer (script.js turns each
+     one to face the centre as it passes) */
+  perspective: 800px;
+  perspective-origin: 50% 50%;
 }
 /* sprocket holes top and bottom — it should read as actual film */
 .filmstrip::before,
@@ -844,6 +860,7 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   padding: 1.6rem clamp(1.4rem, 5vw, 4rem);
   cursor: grab;
   will-change: transform;
+  transform-style: preserve-3d;
   touch-action: pan-y;
   /* Dragging the strip must not start a text selection or the browser's own
      image drag — that is what put the blue highlight over a frame mid-drag. */
@@ -1114,6 +1131,8 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
 .footer-note { font-family: var(--font-hand); font-size: 1.3rem; color: var(--ink-mute); }
 
 /* ---------- Particles ---------- */
+/* the cursor's wind pushes this wrapper (atmosphere.js); leaves fall inside it */
+.leaf-push { position: absolute; inset: 0; will-change: transform; }
 .leaf {
   position: absolute;
   top: -6%;
@@ -1302,6 +1321,9 @@ body.no-scroll { overflow: hidden; }
    event. As CSS scroll-driven animations they run on the compositor thread:
    they cannot lag behind the scroll or stutter when the page is busy.
    Browsers without support simply show the settled state. */
+/* camera shutters on the photo bands: hidden unless scroll timelines exist */
+.shutter { display: none; }
+
 @supports (animation-timeline: view()) {
   /* hero parts as you leave it */
   .hero-copy {
@@ -1318,24 +1340,71 @@ body.no-scroll { overflow: hidden; }
   }
   @keyframes orb-leave { to { transform: translateY(-60px) scale(0.94); } }
 
-  /* interlude bands open and the picture drifts inside its frame */
+  /* ---- Photo bands: a camera shutter opens on each one ----
+     Two black blades part from the middle, the photo settles from a close
+     zoom to its framing, then drifts gently while you read past it. The
+     quote under it inks in word by word with the scroll. */
   .interlude { view-timeline-name: --band; }
   .interlude-frame {
     animation: band-open linear both;
     animation-timeline: --band;
-    animation-range: entry 10% cover 45%;
+    animation-range: entry 0% cover 40%;
   }
   @keyframes band-open {
-    from { transform: scale(0.84); opacity: 0.55; }
-    to   { transform: scale(1);    opacity: 1; }
+    from { transform: scale(0.9); opacity: 0.4; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+  .shutter {
+    display: block;
+    position: absolute;
+    left: -1px; right: -1px;
+    height: 51%;
+    z-index: 2;
+    background: var(--film);
+    will-change: transform;
+    animation: shutter-open linear both;
+    animation-timeline: --band;
+    animation-range: entry 35% cover 42%;
+  }
+  .shutter-top    { top: 0;    transform-origin: 50% 0;    box-shadow: inset 0 -2px 0 rgba(255, 236, 190, 0.22); }
+  .shutter-bottom { bottom: 0; transform-origin: 50% 100%; box-shadow: inset 0 2px 0 rgba(255, 236, 190, 0.22); }
+  @keyframes shutter-open {
+    from { transform: scaleY(1); }
+    to   { transform: scaleY(0); }
   }
   .interlude-img {
-    animation: band-drift linear both;
-    animation-timeline: --band;
+    transform: none;
+    scale: 1.06;
+    animation: band-zoom linear both, band-drift linear both;
+    animation-timeline: --band, --band;
+    animation-range: entry 35% cover 55%, normal;
   }
-  @keyframes band-drift {
-    from { transform: translateY(-2.5%) scale(1.06); }
-    to   { transform: translateY(2.5%)  scale(1.06); }
+  @keyframes band-zoom  { from { scale: 1.34; } to { scale: 1.06; } }
+  @keyframes band-drift { from { translate: 0 -2.5%; } to { translate: 0 2.5%; } }
+
+  .interlude-quote .qw {
+    display: inline-block;
+    animation: ink-in linear both;
+    animation-timeline: --band;
+    animation-range:
+      cover calc(36% + var(--i) * 1.7%)
+      cover calc(44% + var(--i) * 1.7%);
+  }
+  @keyframes ink-in {
+    from { opacity: 0; transform: translateY(0.5em) rotate(3deg); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---- Sections lift into place like a page turned up toward you ---- */
+  .panel {
+    transform-origin: 50% 0;
+    animation: panel-lift linear both;
+    animation-timeline: view();
+    animation-range: entry 0px entry 420px;
+  }
+  @keyframes panel-lift {
+    from { opacity: 0.3; transform: perspective(1600px) translateY(90px) rotateX(10deg) scale(0.965); }
+    to   { opacity: 1;   transform: none; }
   }
 
   /* timeline line fills as you read down the entries */
@@ -1347,9 +1416,41 @@ body.no-scroll { overflow: hidden; }
     animation-timeline: --journey;
     animation-range: entry 25% exit 55%;
   }
+
+  /* ---- A leaf travels down the vine at the left edge as you scroll ---- */
+  .scroll-rail::after {
+    content: "";
+    position: absolute;
+    left: -7px; top: 0;
+    width: 16px; height: 16px;
+    background: var(--gold);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2C6 2 2 8 2 14c4 0 8-2 10-6 0 5-3 9-8 10 2 1 4 1 6 1 6 0 10-6 10-13 0-1.5-.3-3-1-4-1.8 1.2-3.9 2-6 2z%27/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M12 2C6 2 2 8 2 14c4 0 8-2 10-6 0 5-3 9-8 10 2 1 4 1 6 1 6 0 10-6 10-13 0-1.5-.3-3-1-4-1.8 1.2-3.9 2-6 2z%27/%3E%3C/svg%3E") center / contain no-repeat;
+    animation: rail-leaf linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes rail-leaf {
+    from { transform: translateY(0) rotate(0deg); }
+    to   { transform: translateY(calc(100vh - 18px)) rotate(600deg); }
+  }
 }
 
+/* ---- Day / dusk: night spreads out from the toggle like a sunset ----
+   The switch runs as a view transition; script.js grows the new theme in a
+   circle from the button. Transitions are paused for the swap so the two
+   snapshots are crisp. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after { transition: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-copy, .portrait-orb, .interlude-frame, .interlude-img { animation: none !important; }
+  .hero-copy, .portrait-orb, .interlude-frame, .interlude-img, .panel, .interlude-quote .qw { animation: none !important; }
+  .shutter { display: none !important; }
+  [data-split] .ch-i { opacity: 1 !important; }
   .timeline-track-fill { transform: scaleY(1) !important; animation: none !important; }
 }

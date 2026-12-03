@@ -147,11 +147,11 @@ html[data-theme="dusk"] .mote {
 }
 /* moonlit grass reads pale against the dark ground, not near-black */
 html[data-theme="dusk"] .grass { color: #8dc79a; }
-/* Blades are split across three stacked SVG layers. Each layer sways as one
-   composited plane with its own period, so the field still ripples out of
-   step — but nothing is repainted. Animating each <path> inside one SVG (the
-   old way) repainted the whole strip on every frame, forever. The gust leans
-   the wrapper on top of that, via a Web Animation from atmosphere.js. */
+/* The meadow is a row of columns (built in atmosphere.js). Each column
+   sways on its own animation, delayed by its position, so a wave of wind
+   visibly rolls across the field from left to right. The back row is
+   shorter, paler and slower, which gives the field depth. The cursor bends
+   each column on top of that (inline transform on .gcol). All composited. */
 .grass-gust {
   position: absolute;
   inset: 0;
@@ -159,21 +159,41 @@ html[data-theme="dusk"] .grass { color: #8dc79a; }
   transform: skewX(-0.5deg);
   will-change: transform;
 }
-.grass svg {
+.gcol {
+  position: absolute;
+  top: 0; bottom: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.gcol svg {
   position: absolute;
   inset: 0;
   width: 100%; height: 100%;
   display: block;
-  transform-origin: bottom center;
-  animation: grass-sway 5.2s ease-in-out infinite;
+  overflow: visible;
+  transform-origin: 50% 100%;
   will-change: transform;
 }
-.grass svg:nth-child(2) { animation-duration: 6.6s; animation-delay: -2.1s; }
-.grass svg:nth-child(3) { animation-duration: 4.4s; animation-delay: -3.3s; }
-@keyframes grass-sway {
-  0%, 100% { transform: skewX(-2.4deg); }
-  50%      { transform: skewX(2.6deg); }
+.g-front {
+  animation: grass-sway 4.6s ease-in-out infinite both;
+  animation-delay: calc(-20s + var(--c) * 0.16s);
 }
+.g-back {
+  opacity: 0.75;
+  animation: grass-sway-back 6.2s ease-in-out infinite both;
+  animation-delay: calc(-20s + var(--c) * 0.22s);
+}
+@keyframes grass-sway {
+  0%, 100% { transform: skewX(-3deg); }
+  50%      { transform: skewX(3.4deg); }
+}
+@keyframes grass-sway-back {
+  0%, 100% { transform: skewX(-2deg); }
+  50%      { transform: skewX(2.4deg); }
+}
+
+/* dust: the cursor's push rides on its own wrapper inside the gust layer */
+.dust-push { position: absolute; inset: 0; will-change: transform; }
 
 /* ---------------- Wind streaks ---------------- */
 .wind-streaks {
@@ -201,17 +221,38 @@ html[data-theme="dusk"] .streak {
 }
 
 /* ---------------- Opening curtain ---------------- */
+/* Two banks of cloud that part down the middle to reveal the page, the
+   way an establishing shot opens on a sky. Pure transforms. */
 .curtain {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: grid;
   place-items: center;
-  background: var(--ground);
-  transition: opacity 1.05s var(--ease-soft), visibility 1.05s;
+  overflow: hidden;
+  transition: visibility 0s linear 1.5s;
 }
+.curtain::before,
+.curtain::after {
+  content: "";
+  position: absolute;
+  top: -12%; bottom: -12%;
+  width: 64%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27260%27%3E%3Cfilter id=%27b%27 x=%27-30%25%27 y=%27-30%25%27 width=%27160%25%27 height=%27160%25%27%3E%3CfeGaussianBlur stdDeviation=%2710%27/%3E%3C/filter%3E%3Cg fill=%27%23ffffff%27 filter=%27url%28%23b%29%27 opacity=%270.55%27%3E%3Ccircle cx=%27150%27 cy=%2770%27 r=%2762%27/%3E%3Ccircle cx=%27110%27 cy=%27150%27 r=%2770%27/%3E%3Ccircle cx=%27170%27 cy=%27200%27 r=%2754%27/%3E%3C/g%3E%3C/svg%3E") 100% 50% / 34vmin repeat-y,
+    linear-gradient(90deg, var(--ground) 78%, color-mix(in srgb, var(--ground) 0%, transparent));
+  transition: transform 1.5s cubic-bezier(.76, 0, .18, 1);
+  will-change: transform;
+}
+.curtain::before { left: -2%; }
+.curtain::after { right: -2%; transform: scaleX(-1); }
+.curtain.lifted::before { transform: translate3d(-104%, 0, 0); }
+.curtain.lifted::after  { transform: translate3d(104%, 0, 0) scaleX(-1); }
 .curtain-leaf {
+  position: relative;
+  z-index: 1;
   width: 46px; height: 46px;
+  transition: opacity 0.5s ease;
   fill: var(--ink-2);
   opacity: 0;
   animation: curtain-leaf 1.9s var(--ease-soft) infinite;
@@ -221,11 +262,13 @@ html[data-theme="dusk"] .streak {
   45%  { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
   100% { opacity: 0; transform: translateY(-10px) rotate(16deg) scale(0.85); }
 }
-.curtain.lifted { opacity: 0; visibility: hidden; }
+.curtain.lifted { visibility: hidden; }
+.curtain.lifted .curtain-leaf { opacity: 0 !important; animation: none; }
 /* Safety net: JS normally lifts the curtain on load. If the script is blocked
    or JS is off, this lifts it anyway rather than hiding the page for good. */
 .curtain { animation: curtain-fallback 0.6s ease 4s forwards; }
 @keyframes curtain-fallback { to { opacity: 0; visibility: hidden; } }
+.curtain.lifted { animation: none; }
 
 /* ---------------- Ma: give the page more room to breathe ---------------- */
 .panel { margin-block: clamp(3rem, 8vw, 7rem); }
@@ -287,7 +330,7 @@ html[data-theme="dusk"] .vignette {
   .sky, .dust-container, .wind-streaks, .firefly, .grass { display: none; }
   .curtain { display: none; }
   .nav-mark svg { animation: none; }
-  .cloud-band, .sky-rays, .mote, .grass svg { animation: none !important; }
+  .cloud-band, .sky-rays, .mote, .gcol svg, .celestial, .scroll-rail::after { animation: none !important; }
 }
 
 /* the atmosphere is decoration — never let it cost a scroll */
@@ -295,4 +338,52 @@ html[data-theme="dusk"] .vignette {
   .cloud-band-3 { display: none; }
   .sky-rays { opacity: 0.28; }
   .firefly { display: none; }
+}
+
+/* ---------------- Sun and moon ----------------
+   A light crosses the sky as you read: the sun by day, the moon at dusk.
+   The disc hangs off an arm pivoting at the bottom-centre of the screen, so
+   one rotate() — driven by the scroll position on the compositor — carries
+   it along a true arc. The light shafts lean to follow it. */
+.celestial {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0; height: 0;
+  transform: rotate(30deg);
+}
+.celestial-disc {
+  position: absolute;
+  width: 30vmin; height: 30vmin;
+  left: -15vmin;
+  top: calc(-90vh - 15vmin);
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(255, 252, 228, 0.95) 0 13%,
+    rgba(255, 238, 178, 0.55) 22%,
+    rgba(255, 226, 150, 0.2) 40%,
+    rgba(255, 220, 140, 0) 68%);
+}
+html[data-theme="dusk"] .celestial-disc {
+  background:
+    radial-gradient(circle at 44% 42%, #f6f4e4 0 7.5%, #dfe6d0 9.5%, rgba(214, 232, 220, 0) 10.5%),
+    radial-gradient(circle, rgba(200, 228, 255, 0.28) 0 16%, rgba(170, 210, 240, 0.1) 34%, rgba(160, 200, 230, 0) 62%);
+}
+@supports (animation-timeline: scroll()) {
+  .celestial {
+    animation: sky-arc linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes sky-arc {
+    from { transform: rotate(32deg); }
+    to   { transform: rotate(-46deg); }
+  }
+  .sky-rays {
+    animation: rays-breathe 17s ease-in-out infinite, rays-follow linear both;
+    animation-timeline: auto, scroll(root);
+  }
+  @keyframes rays-follow {
+    from { rotate: 10deg; }
+    to   { rotate: -12deg; }
+  }
 }

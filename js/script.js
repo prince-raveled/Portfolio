@@ -75,6 +75,14 @@
       .join(" ");
   });
 
+  // Quotes under the photo bands ink in word by word with the scroll (CSS).
+  document.querySelectorAll("[data-words]").forEach((el) => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words
+      .map((w, i) => `<span class="qw" style="--i:${i}">${esc(w)}</span>`)
+      .join(" ");
+  });
+
   /* ------------------------------------------------------------------
      3. Reveal on enter — GSAP where available, IO otherwise
      ------------------------------------------------------------------ */
@@ -271,10 +279,30 @@
   })();
   applyTheme(savedTheme === "dusk" ? "dusk" : "day");
 
+  // Night spreads out from the toggle (and day back in) as a growing circle.
+  // A view transition snapshots both themes and the GPU just reveals one
+  // over the other, so the swap stays smooth however much is on screen.
   themeToggle.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dusk" ? "day" : "dusk";
-    applyTheme(next);
-    try { localStorage.setItem("pk-theme", next); } catch (e) { /* ignore */ }
+    const commit = () => {
+      applyTheme(next);
+      try { localStorage.setItem("pk-theme", next); } catch (e) { /* ignore */ }
+    };
+    if (!document.startViewTransition || reduceMotion) { commit(); return; }
+
+    const r = themeToggle.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.classList.add("theme-switching");
+    const vt = document.startViewTransition(commit);
+    vt.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        { duration: 1100, easing: "cubic-bezier(.7, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(() => {});
+    vt.finished.finally(() => root.classList.remove("theme-switching"));
   });
 
   /* ------------------------------------------------------------------
@@ -384,6 +412,35 @@
 
       // keep the current position meaningful across a rebuild
       offset = -(((-offset % setWidth) + setWidth) % setWidth);
+      measureCurve();
+    };
+
+    /* Curved screen: every frame turns to face the centre and the edges sit
+       closer to you, like an IMAX screen wrapping round the room. Centres
+       are cached here, so the per-frame work is arithmetic plus two style
+       writes on the handful of frames actually in view. */
+    let curve = [];
+    let stripHalf = 1;
+    const curveOn = !reduceMotion;
+    function measureCurve() {
+      stripHalf = Math.max(1, filmStrip.clientWidth / 2);
+      curve = Array.from(filmTrack.children).map((el) => ({
+        el,
+        c: el.offsetLeft + el.offsetWidth / 2,
+        last: "",
+      }));
+    }
+    const bend = () => {
+      for (const f of curve) {
+        const n = (f.c + offset - stripHalf) / stripHalf;    // -1 left edge … 1 right edge
+        if (n < -1.8 || n > 1.8) continue;
+        const k = Math.max(-1.4, Math.min(1.4, n));
+        const rot = `y ${(-k * 32).toFixed(2)}deg`;
+        if (rot === f.last) continue;
+        f.last = rot;
+        f.el.style.rotate = rot;
+        f.el.style.translate = `0 0 ${(k * k * 120).toFixed(1)}px`;
+      }
     };
 
     const wrap = () => {
@@ -416,6 +473,7 @@
 
       wrap();
       filmTrack.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+      if (curveOn) bend();
       rafId = requestAnimationFrame(frame);
     };
 
@@ -443,6 +501,7 @@
       velocity = dx * 45;                              // carry the throw
       wrap();
       filmTrack.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+      if (curveOn) bend();
     });
 
     const endDrag = () => {
@@ -606,8 +665,14 @@
     `<svg viewBox="0 0 24 24" fill="${color}"><path d="M12 2C6 2 2 8 2 14c4 0 8-2 10-6 0 5-3 9-8 10 2 1 4 1 6 1 6 0 10-6 10-13 0-1.5-.3-3-1-4-1.8 1.2-3.9 2-6 2z"/></svg>`;
   const leafColors = ["#7f9c53", "#5f8443", "#a8894a", "#4c7340"];
 
-  const leavesContainer = document.getElementById("leaves");
-  if (leavesContainer && !reduceMotion) {
+  const leavesHost = document.getElementById("leaves");
+  let leavesContainer = null;
+  if (leavesHost && !reduceMotion) {
+    leavesContainer = document.createElement("div");
+    leavesContainer.className = "leaf-push";
+    leavesHost.appendChild(leavesContainer);
+  }
+  if (leavesContainer) {
     const LEAF_COUNT = window.innerWidth < 640 ? 5 : 11;
     for (let i = 0; i < LEAF_COUNT; i++) {
       const leaf = document.createElement("div");
@@ -640,5 +705,56 @@
       soot.style.opacity = "0.4";
       sootContainer.appendChild(soot);
     });
+  }
+  /* ------------------------------------------------------------------
+     15. Your name catches the wind
+         Letters near the pointer lift and tip in the direction it is
+         moving, then spring back. Positions come from offsetLeft/Top (layout,
+         unaffected by our own transforms), so there is no feedback loop and
+         no layout read beyond one rect per frame.
+     ------------------------------------------------------------------ */
+  const heroTitle = document.querySelector(".hero-title");
+  if (heroTitle && !reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const letters = Array.from(heroTitle.querySelectorAll(".ch")).map((el) => ({ el, y: 0, vy: 0, r: 0, vr: 0, cx: 0, cy: 0 }));
+    const host = heroTitle.closest(".hero-copy") || heroTitle.parentElement;
+    let measured = false;
+    const measureLetters = () => {
+      letters.forEach((l) => {
+        let x = 0, y = 0, n = l.el;
+        while (n && n !== host) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+        l.cx = x + l.el.offsetWidth / 2;
+        l.cy = y + l.el.offsetHeight / 2;
+      });
+      measured = true;
+    };
+    window.addEventListener("resize", () => { measured = false; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measured = false; });
+
+    let px = -1e5, py = -1e5, lastX = null, lastT = 0, vx = 0, raf = 0;
+    const tick = () => {
+      raf = 0;
+      if (!measured) measureLetters();
+      const hr = host.getBoundingClientRect();
+      vx *= 0.88;
+      let busy = Math.abs(vx) > 0.004;
+      for (const l of letters) {
+        const dx = hr.left + l.cx - px;
+        const dy = hr.top + l.cy - py;
+        const f = Math.exp(-(dx * dx + dy * dy) / 16000);           // ~90px reach
+        const ty = -f * 16;
+        const tr = Math.max(-22, Math.min(22, vx * 30 * f)) + (dx > 0 ? 4 : -4) * f;
+        l.vy = (l.vy + (ty - l.y) * 0.16) * 0.76; l.y += l.vy;
+        l.vr = (l.vr + (tr - l.r) * 0.14) * 0.76; l.r += l.vr;
+        if (Math.abs(l.y) > 0.05 || Math.abs(l.vy) > 0.05 || Math.abs(l.r) > 0.05) busy = true;
+        l.el.style.transform = `translate3d(0, ${l.y.toFixed(2)}px, 0) rotate(${l.r.toFixed(2)}deg)`;
+      }
+      if (busy) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener("pointermove", (e) => {
+      if (lastX !== null) vx = vx * 0.6 + ((e.clientX - lastX) / Math.max(8, e.timeStamp - lastT)) * 0.4;
+      lastX = e.clientX; lastT = e.timeStamp; px = e.clientX; py = e.clientY;
+      if (py < window.innerHeight * 1.1) wake();
+    }, { passive: true });
   }
 })();
