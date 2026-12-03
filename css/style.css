@@ -1050,6 +1050,12 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
 }
 .awards-list li:hover { transform: translateX(6px); box-shadow: var(--shadow-s); }
 .awards-list strong { color: var(--ink); font-weight: 800; }
+/* a podium finish, not just a participation: gold edge and a trophy */
+.awards-list li.award-win {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold-soft) 60%, var(--panel-2));
+}
+.awards-list li.award-win::before { content: "🏆"; }
 
 /* ---------- Certificate reel ---------- */
 /* Native horizontal scrolling: touch momentum, trackpad gestures, shift-wheel
