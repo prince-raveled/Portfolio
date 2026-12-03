@@ -331,10 +331,13 @@
   const navLinks = document.getElementById("navLinks");
   const navAnchors = Array.from(navLinks.querySelectorAll("a"));
 
-  navBurger.addEventListener("click", () => {
-    navBurger.classList.toggle("open");
-    navLinks.classList.toggle("open");
-  });
+  const setMenu = (open) => {
+    navBurger.classList.toggle("open", open);
+    navLinks.classList.toggle("open", open);
+    navBurger.setAttribute("aria-expanded", String(open));
+    navBurger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  navBurger.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
 
   navAnchors.forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -343,8 +346,7 @@
         e.preventDefault();
         scrollToTarget(href);
       }
-      navBurger.classList.remove("open");
-      navLinks.classList.remove("open");
+      setMenu(false);
     });
   });
 
@@ -393,7 +395,7 @@
   const onScrollFrame = () => {
     const y = window.scrollY;
     nav.classList.toggle("scrolled", y > 40);
-    if (rail) rail.style.height = `${cachedMax > 0 ? (y / cachedMax) * 100 : 0}%`;
+    if (rail) rail.style.height = `${cachedMax > 0 ? Math.min(100, (y / cachedMax) * 100) : 0}%`;
     if (totoroTop) totoroTop.classList.toggle("visible", y > cachedHeroH * 0.6);
     scrollTicking = false;
   };
@@ -406,6 +408,10 @@
 
   measure();
   onScrollFrame();
+  window.addEventListener("load", () => { measure(); requestScrollFrame(); });
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => { measure(); requestScrollFrame(); }).observe(document.body);
+  }
   document.addEventListener("scroll", requestScrollFrame, { passive: true });
   window.addEventListener("resize", () => {
     measure();
@@ -475,37 +481,6 @@
   /* ------------------------------------------------------------------
      10. Horizontal tracks (film strip + certificate reel) — drag to pan
      ------------------------------------------------------------------ */
-  const makeDraggable = (track) => {
-    if (!track) return;
-    let down = false, startX = 0, startTx = 0, moved = 0;
-
-    const currentX = () => new DOMMatrixReadOnly(getComputedStyle(track).transform).m41;
-    const minX = () => -Math.max(0, track.scrollWidth - window.innerWidth + 60);
-
-    track.addEventListener("pointerdown", (e) => {
-      down = true;
-      moved = 0;
-      startX = e.clientX;
-      startTx = currentX();
-      track.classList.add("dragging");
-      track.setPointerCapture(e.pointerId);
-    });
-    track.addEventListener("pointermove", (e) => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      moved = Math.abs(dx);
-      const next = Math.max(minX(), Math.min(0, startTx + dx));
-      track.style.transform = `translate3d(${next}px, 0, 0)`;
-    });
-    const endDrag = () => { down = false; track.classList.remove("dragging"); };
-    track.addEventListener("pointerup", endDrag);
-    track.addEventListener("pointercancel", endDrag);
-    // swallow the click that ends a drag so it doesn't open the lightbox
-    track.addEventListener("click", (e) => {
-      if (moved > 6) { e.stopPropagation(); e.preventDefault(); }
-    }, true);
-  };
-
   // The certificates strip scrolls natively (overflow-x) — it used to have a
   // GSAP scroll tween AND this drag handler both writing transform, which
   // meant a drag was wiped out by the next scroll. Native scrolling also gets
@@ -544,6 +519,7 @@
         const clone = el.cloneNode(true);
         clone.setAttribute("data-clone", "");
         clone.setAttribute("aria-hidden", "true");
+        clone.setAttribute("tabindex", "-1");
         clone.querySelectorAll("img").forEach((img) => { img.loading = "lazy"; });
         frag.appendChild(clone);
       });
@@ -707,14 +683,21 @@
   const lightboxClose = document.getElementById("lightboxClose");
   const lightboxCaption = document.getElementById("lightboxCaption");
 
+  let lastFocus = null;
+  const isOpen = () => lightbox.classList.contains("open");
+
   const openLightbox = (src, alt, caption) => {
+    lastFocus = document.activeElement;
     lightboxImg.removeAttribute("style");
     lightboxImg.src = src;
     lightboxImg.alt = alt || "Preview";
     lightboxCaption.textContent = caption || "";
     lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    lightbox.inert = false;
     document.body.classList.add("no-scroll");
     lenis?.stop();
+    lightboxClose.focus({ preventScroll: true });
 
     // Never blow an image up more than 2x its own pixels. The certificate
     // scans are only ~470px wide, and stretching them to the full 1100px
@@ -727,9 +710,13 @@
     else lightboxImg.addEventListener("load", capUpscale, { once: true });
   };
   const closeLightbox = () => {
+    if (!isOpen()) return;
     lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    lightbox.inert = true;
     document.body.classList.remove("no-scroll");
     lenis?.start();
+    lastFocus?.focus?.({ preventScroll: true });
   };
 
   document.querySelectorAll(".cert-thumb").forEach((btn) => {
@@ -759,7 +746,19 @@
   });
   lightboxClose.addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+  // keyboard: open a focused camera-roll frame; Escape closes whatever is open
+  document.getElementById("filmstrip")?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const frame = e.target.closest(".film-frame");
+    if (!frame) return;
+    e.preventDefault();
+    frame.click();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (isOpen()) closeLightbox();
+    else if (navLinks.classList.contains("open")) { setMenu(false); navBurger.focus(); }
+  });
 
   /* ------------------------------------------------------------------
      12. Back to top

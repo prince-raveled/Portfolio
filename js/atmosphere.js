@@ -135,6 +135,7 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       clearTimeout(windTimer);
+      windTimer = null;
       root.style.setProperty("--wind", String(CALM));
     } else if (!windTimer) {
       windTimer = setTimeout(gust, 1800);

@@ -28,6 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Caveat:wght@600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{if(localStorage.getItem("pk-theme")==="dusk")document.documentElement.setAttribute("data-theme","dusk")}catch(e){}</script>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/atmosphere.css">
 </head>
@@ -68,11 +69,11 @@
     <li><a href="#contact">Contact</a></li>
   </ul>
   <div class="nav-right">
-    <button class="theme-toggle" id="themeToggle" aria-label="Switch to dusk theme" aria-pressed="false">
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to dusk theme" aria-pressed="false">
       <img class="tt-day" src="assets/photos/toggle-day.jpg?v=de4c86c1" alt="" aria-hidden="true">
       <img class="tt-night" src="assets/photos/toggle-night.jpg?v=37db06b2" alt="" aria-hidden="true">
     </button>
-    <button class="nav-burger" id="navBurger" aria-label="Toggle menu">
+    <button type="button" class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -99,7 +100,7 @@
           <svg viewBox="0 0 24 24"><path d="M2 4h20v16H2V4zm2 2v.01L12 13l8-6.99V6H4zm16 12V8.24l-8 6.99-8-6.99V18h16z"/></svg>
           princeatspace@gmail.com
         </a>
-        <a href="tel:8521032704">
+        <a href="tel:+918521032704">
           <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z"/></svg>
           852-103-2704
         </a>
@@ -224,73 +225,73 @@
     <div class="filmstrip" id="filmstrip">
       <div class="filmstrip-track" id="filmTrack">
 
-        <figure class="film-frame" data-src="assets/photos/lens-bridge.jpg?v=570f60eb">
-          <div class="film-img"><img src="assets/photos/lens-bridge.jpg?v=570f60eb" alt="A sea bridge and rail line curving out over turquoise water" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/photos/lens-bridge.jpg?v=570f60eb">
+          <div class="film-img"><img src="assets/web/roll/lens-bridge.jpg?v=b5e0ca3a" alt="A sea bridge and rail line curving out over turquoise water" loading="lazy"></div>
           <figcaption><span class="film-no">01</span> Where the rail meets the sea</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-01.jpg?v=6cb17a4d">
-          <div class="film-img"><img src="assets/web/sky-01.jpg?v=6cb17a4d" alt="Pink and gold cloud streaks over a town at dusk" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-01.jpg?v=6cb17a4d">
+          <div class="film-img"><img src="assets/web/roll/sky-01.jpg?v=44e6dbc6" alt="Pink and gold cloud streaks over a town at dusk" loading="lazy"></div>
           <figcaption><span class="film-no">02</span> Cloud streets, going home</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/photos/lens-nightfield.jpg?v=bd765942">
-          <div class="film-img"><img src="assets/photos/lens-nightfield.jpg?v=bd765942" alt="Orion over a dark treeline and a rooftop water tank" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/photos/lens-nightfield.jpg?v=bd765942">
+          <div class="film-img"><img src="assets/web/roll/lens-nightfield.jpg?v=228367c9" alt="Orion over a dark treeline and a rooftop water tank" loading="lazy"></div>
           <figcaption><span class="film-no">03</span> Orion over the treeline</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-02.jpg?v=3e3ec501">
-          <div class="film-img"><img src="assets/web/sky-02.jpg?v=3e3ec501" alt="A low sun burning gold above a distant treeline" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-02.jpg?v=3e3ec501">
+          <div class="film-img"><img src="assets/web/roll/sky-02.jpg?v=e109bda1" alt="A low sun burning gold above a distant treeline" loading="lazy"></div>
           <figcaption><span class="film-no">04</span> The last of the light</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-03.jpg?v=00aa5aec">
-          <div class="film-img"><img src="assets/web/sky-03.jpg?v=00aa5aec" alt="Branches silhouetted against a pink and grey sky" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-03.jpg?v=00aa5aec">
+          <div class="film-img"><img src="assets/web/roll/sky-03.jpg?v=89027570" alt="Branches silhouetted against a pink and grey sky" loading="lazy"></div>
           <figcaption><span class="film-no">05</span> Through the canopy</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/photos/lens-orion.jpg?v=e7ca31db">
-          <div class="film-img"><img src="assets/photos/lens-orion.jpg?v=e7ca31db" alt="A field of stars in a deep night sky" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/photos/lens-orion.jpg?v=e7ca31db">
+          <div class="film-img"><img src="assets/web/roll/lens-orion.jpg?v=d70977fb" alt="A field of stars in a deep night sky" loading="lazy"></div>
           <figcaption><span class="film-no">06</span> The quiet hours</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-04.jpg?v=db8fdb64">
-          <div class="film-img"><img src="assets/web/sky-04.jpg?v=db8fdb64" alt="Sunbeams breaking through towering storm cloud at sunset" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-04.jpg?v=db8fdb64">
+          <div class="film-img"><img src="assets/web/roll/sky-04.jpg?v=b1403d72" alt="Sunbeams breaking through towering storm cloud at sunset" loading="lazy"></div>
           <figcaption><span class="film-no">07</span> The sky splits open</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-05.jpg?v=78c7889b">
-          <div class="film-img"><img src="assets/web/sky-05.jpg?v=78c7889b" alt="A wide red horizon over flat dark land" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-05.jpg?v=78c7889b">
+          <div class="film-img"><img src="assets/web/roll/sky-05.jpg?v=528970d6" alt="A wide red horizon over flat dark land" loading="lazy"></div>
           <figcaption><span class="film-no">08</span> Long red horizon</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/photos/lens-stars.jpg?v=293141cd">
-          <div class="film-img"><img src="assets/photos/lens-stars.jpg?v=293141cd" alt="Scattered stars against a blue-black sky" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/photos/lens-stars.jpg?v=293141cd">
+          <div class="film-img"><img src="assets/web/roll/lens-stars.jpg?v=8c85848e" alt="Scattered stars against a blue-black sky" loading="lazy"></div>
           <figcaption><span class="film-no">09</span> Long exposure, no hurry</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-06.jpg?v=f9fadb86">
-          <div class="film-img"><img src="assets/web/sky-06.jpg?v=f9fadb86" alt="A single tree against a violet dusk sky" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-06.jpg?v=f9fadb86">
+          <div class="film-img"><img src="assets/web/roll/sky-06.jpg?v=191a9e59" alt="A single tree against a violet dusk sky" loading="lazy"></div>
           <figcaption><span class="film-no">10</span> One tree, one planet</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-07.jpg?v=a5e1cd5b">
-          <div class="film-img"><img src="assets/web/sky-07.jpg?v=a5e1cd5b" alt="A lit building beneath a red glow on the night horizon" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-07.jpg?v=a5e1cd5b">
+          <div class="film-img"><img src="assets/web/roll/sky-07.jpg?v=716a7155" alt="A lit building beneath a red glow on the night horizon" loading="lazy"></div>
           <figcaption><span class="film-no">11</span> Town under a red sky</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/photos/lens-treeline.jpg?v=90c5e32f">
-          <div class="film-img"><img src="assets/photos/lens-treeline.jpg?v=90c5e32f" alt="Night sky above a silhouetted line of trees" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/photos/lens-treeline.jpg?v=90c5e32f">
+          <div class="film-img"><img src="assets/web/roll/lens-treeline.jpg?v=616155bf" alt="Night sky above a silhouetted line of trees" loading="lazy"></div>
           <figcaption><span class="film-no">12</span> Above the canopy</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-08.jpg?v=b9600bac">
-          <div class="film-img"><img src="assets/web/sky-08.jpg?v=b9600bac" alt="A harbour at dusk with fishing boats moored across still water" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-08.jpg?v=b9600bac">
+          <div class="film-img"><img src="assets/web/roll/sky-08.jpg?v=7c496429" alt="A harbour at dusk with fishing boats moored across still water" loading="lazy"></div>
           <figcaption><span class="film-no">13</span> The fleet, at anchor</figcaption>
         </figure>
 
-        <figure class="film-frame" data-src="assets/web/sky-09.jpg?v=9c94a93e">
-          <div class="film-img"><img src="assets/web/sky-09.jpg?v=9c94a93e" alt="White cumulus clouds piled high in a deep blue afternoon sky" loading="lazy"></div>
+        <figure class="film-frame" tabindex="0" role="button" data-src="assets/web/sky-09.jpg?v=9c94a93e">
+          <div class="film-img"><img src="assets/web/roll/sky-09.jpg?v=3e85d9a0" alt="White cumulus clouds piled high in a deep blue afternoon sky" loading="lazy"></div>
           <figcaption><span class="film-no">14</span> Afternoon, building up</figcaption>
         </figure>
 
@@ -441,7 +442,8 @@
       <h2 class="section-title" data-split>Awards &amp; Certificates</h2>
 
       <ul class="awards-list">
-        <li data-rise><strong>Genetic Ideathon 2025</strong> — Participant, organized by Byte Club, SASTRA Deemed University.</li>
+        <li data-rise><strong>Relational Database Developer Certification</strong> — freeCodeCamp, June 2026 (~300 hours).</li>
+        <li data-rise><strong>Genesis Ideathon 2025</strong> — Participant, organized by Byte Club, SASTRA Deemed University.</li>
         <li data-rise><strong>National Webinar Series in Bioinformatics &amp; Computational Biology</strong> — Attended DBT-sponsored series organized by the Bioinformatics Center (BIC), SASTRA.</li>
         <li data-rise><strong>Bioinformatics Workshop</strong> — Participated in hands-on workshop organized by DAKSH at SASTRA University.</li>
         <li data-rise><strong>CoppeliaSim Robotics Workshop</strong> — Participant, Robotics Club @ SASTRA.</li>
@@ -455,13 +457,13 @@
     <!-- horizontal, scroll-driven certificate reel -->
     <div class="reel" id="reel">
       <div class="reel-track" id="reelTrack">
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(1).png?v=b005d52d"><img src="assets/portfolio-images/Certificate%20(1).png?v=b005d52d" alt="Certificate 1" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(2).png?v=9adbdb66"><img src="assets/portfolio-images/Certificate%20(2).png?v=9adbdb66" alt="Certificate 2" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(3).png?v=0f31d475"><img src="assets/portfolio-images/Certificate%20(3).png?v=0f31d475" alt="Certificate 3" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(4).png?v=ec3c8df4"><img src="assets/portfolio-images/Certificate%20(4).png?v=ec3c8df4" alt="Certificate 4" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(5).png?v=071b3ab4"><img src="assets/portfolio-images/Certificate%20(5).png?v=071b3ab4" alt="Certificate 5" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(6).png?v=35c0bc2d"><img src="assets/portfolio-images/Certificate%20(6).png?v=35c0bc2d" alt="Certificate 6" loading="lazy"></button>
-        <button class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(7).png?v=6cd2fd99"><img src="assets/portfolio-images/Certificate%20(7).png?v=6cd2fd99" alt="freeCodeCamp Relational Database Developer Certification" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(1).png?v=b005d52d"><img src="assets/portfolio-images/Certificate%20(1).png?v=b005d52d" alt="IoT Workshop certificate of participation, SASTRA Deemed University, October 2024" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(2).png?v=9adbdb66"><img src="assets/portfolio-images/Certificate%20(2).png?v=9adbdb66" alt="Innovatia'24 certificate of participation, Entrepreneurship Cell, SASTRA" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(3).png?v=0f31d475"><img src="assets/portfolio-images/Certificate%20(3).png?v=0f31d475" alt="National Webinar Series in Bioinformatics and Computational Biology certificate, Bioinformatics Centre, SASTRA, 2025" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(4).png?v=ec3c8df4"><img src="assets/portfolio-images/Certificate%20(4).png?v=ec3c8df4" alt="Bioinformatics Workshop certificate of participation, DAKSH, SASTRA University" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(5).png?v=071b3ab4"><img src="assets/portfolio-images/Certificate%20(5).png?v=071b3ab4" alt="CoppeliaSim Robotics workshop certificate, Robotics Club at SASTRA, July 2025" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(6).png?v=35c0bc2d"><img src="assets/portfolio-images/Certificate%20(6).png?v=35c0bc2d" alt="Genesis Ideathon 2025 certificate of participation, Byte Club, SASTRA" loading="lazy"></button>
+        <button type="button" class="cert-thumb" data-src="assets/portfolio-images/Certificate%20(7).png?v=6cd2fd99"><img src="assets/portfolio-images/Certificate%20(7).png?v=6cd2fd99" alt="freeCodeCamp Relational Database Developer Certification" loading="lazy"></button>
       </div>
     </div>
   </section>
@@ -480,7 +482,7 @@
         <svg viewBox="0 0 24 24"><path d="M2 4h20v16H2V4zm2 2v.01L12 13l8-6.99V6H4zm16 12V8.24l-8 6.99-8-6.99V18h16z"/></svg>
         Email
       </a>
-      <a href="tel:8521032704">
+      <a href="tel:+918521032704">
         <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.4.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z"/></svg>
         Call
       </a>
@@ -498,7 +500,7 @@
   </div>
 </footer>
 
-<button class="totoro-top" id="totoroTop" aria-label="Back to top">
+<button type="button" class="totoro-top" id="totoroTop" aria-label="Back to top">
   <svg viewBox="0 0 64 64">
     <ellipse cx="32" cy="38" rx="22" ry="20" fill="#5b5751"/>
     <path d="M18 20 L22 6 L28 22 Z" fill="#5b5751"/>
@@ -512,9 +514,9 @@
   </svg>
 </button>
 
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" id="lightboxClose" aria-label="Close">✕</button>
-  <img src="" alt="Preview" class="lightbox-img" id="lightboxImg">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" aria-hidden="true" inert>
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">✕</button>
+  <img alt="" class="lightbox-img" id="lightboxImg">
   <p class="lightbox-caption" id="lightboxCaption"></p>
 </div>
 

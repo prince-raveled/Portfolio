@@ -9,6 +9,22 @@ assets/portfolio-images/Conference.jpeg
 assets/portfolio-images/Image (*).jpg
 assets/portfolio-images/Image (*).jpeg
 
+# --- not used by the site -------------------------------------------------
+# Third-party wallpapers (Studio Ghibli / Makoto Shinkai) must never be served
+# from the live site, and the rest are alternates no page references.
+assets/portfolio-images/1198*.jpg
+assets/portfolio-images/938*.jpg
+assets/portfolio-images/1405689.jpg
+assets/portfolio-images/42613.jpg
+assets/portfolio-images/42639.jpg
+assets/portfolio-images/camera-work.jpg
+assets/portfolio-images/profile.jpg
+assets/hero-illustration.png
+assets/web/hero-illustration.jpg
+assets/photos/conference-wide.jpg
+assets/photos/day.webp
+assets/photos/prince-wide.jpg
+
 # --- scratch --------------------------------------------------------------
 tmp/
 
