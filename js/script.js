@@ -1,51 +1,21 @@
 /* =========================================================
    Prince Kumar — Ghibli Resume · motion layer
-   Lenis (smooth inertia scroll) + GSAP ScrollTrigger,
-   with a full IntersectionObserver fallback if the CDN
-   is blocked or offline.
+   No libraries. Scrolling is the browser's own, scroll-linked
+   motion is CSS (scroll-driven animations, compositor thread),
+   and reveals use one IntersectionObserver. Nothing here runs
+   on every scroll frame except a cheap class toggle.
    ========================================================= */
 (() => {
   "use strict";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouch = window.matchMedia("(hover: none)").matches;
-  const gsap = window.gsap;
-  const ScrollTrigger = window.ScrollTrigger;
-  const hasGSAP = !!(gsap && ScrollTrigger) && !reduceMotion;
 
-  if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
-
-  /* ------------------------------------------------------------------
-     1. Smooth scroll — this is what stitches the sections together so
-        the page reads as one continuous surface instead of a stack of
-        separate images.
-     ------------------------------------------------------------------ */
-  let lenis = null;
-  if (window.Lenis && !reduceMotion) {
-    lenis = new window.Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // expo-out
-      smoothWheel: true,
-      touchMultiplier: 1.6,
-    });
-
-    if (hasGSAP) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    }
-  }
-
+  // Native smooth scrolling; CSS scroll-padding-top keeps targets clear of the nav.
   const scrollToTarget = (target) => {
-    if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.3 });
-    else if (typeof target === "string") {
-      document.querySelector(target)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    } else {
-      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    }
+    const behavior = reduceMotion ? "auto" : "smooth";
+    if (typeof target === "string") document.querySelector(target)?.scrollIntoView({ behavior });
+    else window.scrollTo({ top: 0, behavior });
   };
 
   /* ------------------------------------------------------------------
@@ -108,19 +78,10 @@
   /* ------------------------------------------------------------------
      3. Reveal on enter — GSAP where available, IO otherwise
      ------------------------------------------------------------------ */
-  const revealTargets = document.querySelectorAll("[data-split], [data-fade], [data-rise], .timeline-item, #cgpaDial");
+  const revealTargets = document.querySelectorAll("[data-split], [data-fade], [data-rise], .timeline-item, #timeline, #cgpaDial");
 
-  if (reduceMotion) {
+  if (reduceMotion || !("IntersectionObserver" in window)) {
     revealTargets.forEach((el) => el.classList.add("is-in"));
-  } else if (hasGSAP) {
-    revealTargets.forEach((el) => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 88%",
-        once: true,
-        onEnter: () => el.classList.add("is-in"),
-      });
-    });
   } else {
     const io = new IntersectionObserver(
       (entries) => {
@@ -130,7 +91,7 @@
           io.unobserve(e.target);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -10% 0px" }
+      { rootMargin: "0px 0px -12% 0px" }
     );
     revealTargets.forEach((el) => io.observe(el));
   }
@@ -149,136 +110,9 @@
   });
 
   /* ------------------------------------------------------------------
-     4. Scroll-linked motion: interlude bands open + drift, panels lift,
-        polaroids float at different depths.
+     4. Scroll-linked motion (interludes, hero exit, timeline line) lives in
+        style.css as scroll-driven animations. Nothing to do here.
      ------------------------------------------------------------------ */
-  if (hasGSAP) {
-    // interlude images open from a slit and drift — the "one continuous
-    // camera move" feel rather than a hard cut between pictures
-    document.querySelectorAll(".interlude").forEach((band) => {
-      const frame = band.querySelector(".interlude-frame");
-      const img = band.querySelector(".interlude-img");
-
-      gsap.fromTo(
-        frame,
-        { clipPath: "inset(26% 12% 26% 12% round 34px)" },
-        {
-          clipPath: "inset(0% 0% 0% 0% round 34px)",
-          ease: "none",
-          scrollTrigger: { trigger: band, start: "top 85%", end: "top 25%", scrub: 0.8 },
-        }
-      );
-
-      // Constant 1.06 scale, drifting within that headroom. Animating the
-      // scale would have kept changing how much of the chosen crop is shown;
-      // this way the framing stays put and only the picture moves.
-      gsap.fromTo(
-        img,
-        { yPercent: -2.5, scale: 1.06 },
-        {
-          yPercent: 2.5,
-          scale: 1.06,
-          ease: "none",
-          scrollTrigger: { trigger: band, start: "top bottom", end: "bottom top", scrub: 0.8 },
-        }
-      );
-    });
-
-    // panels rise into place and settle
-    document.querySelectorAll(".panel").forEach((panel) => {
-      gsap.fromTo(
-        panel,
-        { y: 70, scale: 0.975, opacity: 0.7 },
-        {
-          y: 0,
-          scale: 1,
-          opacity: 1,
-          ease: "power2.out",
-          scrollTrigger: { trigger: panel, start: "top 92%", end: "top 55%", scrub: 0.7 },
-        }
-      );
-    });
-
-    // the portrait holds its ground a beat longer, then follows
-    gsap.to(".portrait-orb", {
-      y: -60,
-      scale: 0.94,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1.2 },
-    });
-
-    // hero copy parts as you leave. Targets the wrapper, never the children —
-    // the children run their own CSS entrance animation on load, and an inline
-    // GSAP opacity on them would freeze that animation's end state.
-    gsap.to(".hero-copy", {
-      y: -50,
-      opacity: 0.12,
-      ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "12% top", end: "bottom top", scrub: 1 },
-    });
-
-    // the camera roll runs itself (section 14) — just fade the strip in
-    const roll = document.getElementById("lens");
-    if (roll) {
-      gsap.fromTo(
-        roll,
-        { opacity: 0.35, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          ease: "power2.out",
-          scrollTrigger: { trigger: roll, start: "top 88%", once: true },
-        }
-      );
-    }
-
-    // timeline progress line
-    const timeline = document.getElementById("timeline");
-    const timelineFill = document.getElementById("timelineFill");
-    if (timeline && timelineFill) {
-      gsap.fromTo(
-        timelineFill,
-        { height: "0%" },
-        {
-          height: "100%",
-          ease: "none",
-          scrollTrigger: { trigger: timeline, start: "top 75%", end: "bottom 65%", scrub: 0.6 },
-        }
-      );
-    }
-
-    window.addEventListener("load", () => ScrollTrigger.refresh());
-  } else if (!reduceMotion) {
-    /* --- lightweight fallback parallax --- */
-    const drifters = Array.from(document.querySelectorAll(".interlude-img"));
-    const timeline = document.getElementById("timeline");
-    const timelineFill = document.getElementById("timelineFill");
-    let ticking = false;
-
-    const update = () => {
-      const vh = window.innerHeight;
-      drifters.forEach((el) => {
-        const r = el.parentElement.getBoundingClientRect();
-        const shift = ((r.top + r.height / 2 - vh / 2) / vh) * -8;
-        el.style.transform = `translate3d(0, ${shift.toFixed(2)}%, 0)`;
-      });
-      if (timeline && timelineFill) {
-        const r = timeline.getBoundingClientRect();
-        const pct = Math.max(0, Math.min(1, (vh * 0.8 - r.top) / (r.height + vh * 0.25)));
-        timelineFill.style.height = `${pct * 100}%`;
-      }
-      ticking = false;
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    document.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-  }
 
   /* ------------------------------------------------------------------
      5. CGPA counter
@@ -379,7 +213,8 @@
         They now share a single rAF-throttled pass: read everything once,
         then write, so a scroll costs one frame of work instead of three.
      ------------------------------------------------------------------ */
-  const rail = document.getElementById("scrollRail");
+  // the rail is CSS-driven where scroll timelines exist; script only fills in
+  const rail = CSS.supports?.("animation-timeline: scroll()") ? null : document.getElementById("scrollRail");
   const totoroTop = document.getElementById("totoroTop");
   const heroEl = document.getElementById("hero");
 
@@ -395,7 +230,7 @@
   const onScrollFrame = () => {
     const y = window.scrollY;
     nav.classList.toggle("scrolled", y > 40);
-    if (rail) rail.style.height = `${cachedMax > 0 ? Math.min(100, (y / cachedMax) * 100) : 0}%`;
+    if (rail) rail.style.transform = `scaleY(${cachedMax > 0 ? Math.min(1, y / cachedMax).toFixed(4) : 0})`;
     if (totoroTop) totoroTop.classList.toggle("visible", y > cachedHeroH * 0.6);
     scrollTicking = false;
   };
@@ -696,7 +531,6 @@
     lightbox.setAttribute("aria-hidden", "false");
     lightbox.inert = false;
     document.body.classList.add("no-scroll");
-    lenis?.stop();
     lightboxClose.focus({ preventScroll: true });
 
     // Never blow an image up more than 2x its own pixels. The certificate
@@ -715,7 +549,6 @@
     lightbox.setAttribute("aria-hidden", "true");
     lightbox.inert = true;
     document.body.classList.remove("no-scroll");
-    lenis?.start();
     lastFocus?.focus?.({ preventScroll: true });
   };
 

@@ -15,13 +15,14 @@ button { font: inherit; background: none; border: none; cursor: pointer; color: 
 html {
   scroll-padding-top: 96px;
   /* clip, not hidden: it contains stray horizontal overflow without turning
-     the root into a scroll container (which would fight Lenis). Paired with
-     body below so nothing can widen the layout viewport on mobile. */
+     the root into a scroll container. Paired with body below so nothing can
+     widen the layout viewport on mobile. */
   overflow-x: clip;
+  /* Native scrolling. A JS smooth-scroll library used to sit between the
+     wheel and the page; it added input lag and made every scroll frame wait
+     on the main thread. The browser's own scroll runs on the compositor. */
+  scroll-behavior: smooth;
 }
-html:not(.lenis) { scroll-behavior: smooth; }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
 
 /* ---------- Theme tokens ---------- */
 :root {
@@ -93,17 +94,7 @@ body {
 }
 
 /* ---------- Ambient layers ---------- */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  pointer-events: none;
-  /* plain alpha rather than mix-blend-mode: a full-screen fixed blend layer
-     forces the whole page through an extra compositing pass every frame */
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-html[data-theme="dusk"] .grain-overlay { opacity: 0.06; }
+/* paper grain is painted by .vignette (atmosphere.css) — one overlay, not two */
 
 /* The glow used to BE the oversized element: position:fixed with
    inset:-20vmax. body{overflow-x:hidden} does not clip fixed descendants, and
@@ -155,8 +146,16 @@ html[data-theme="dusk"] .ground-glow::before {
 }
 .scroll-rail-fill {
   width: 100%;
-  height: 0%;
+  height: 100%;
   background: linear-gradient(180deg, var(--gold), var(--ink-2));
+  transform: scaleY(0);
+  transform-origin: top;
+}
+/* Driven by the scroll position itself, on the compositor. Browsers without
+   scroll-driven animations get a transform written by script.js instead. */
+@supports (animation-timeline: scroll()) {
+  .scroll-rail-fill { animation: rail-fill linear both; animation-timeline: scroll(root); }
+  @keyframes rail-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 }
 
 /* ---------- Type ---------- */
@@ -203,7 +202,6 @@ h1, h2, h3 { color: var(--ink); line-height: 1.1; font-weight: 400; }
 [data-split] .ch-i {
   display: inline-block;
   transform: translateY(110%) rotate(4deg);
-  will-change: transform;
 }
 [data-split].is-in .ch-i {
   transform: translateY(0) rotate(0deg);
@@ -245,8 +243,10 @@ h1, h2, h3 { color: var(--ink); line-height: 1.1; font-weight: 400; }
 }
 .nav.scrolled {
   padding: 0.7rem clamp(1.2rem, 4vw, 3.4rem);
-  background: color-mix(in srgb, var(--panel) 78%, transparent);
-  backdrop-filter: blur(16px) saturate(150%);
+  /* Near-opaque instead of backdrop-filter: the sky, dust and leaves behind
+     the nav never stop moving, so a blur here was recomputed on every frame
+     even with the page standing still. */
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
   box-shadow: 0 8px 30px rgba(40, 66, 30, 0.10);
 }
 html[data-theme="dusk"] .nav.scrolled { box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
@@ -313,7 +313,7 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   position: absolute; left: 6px; right: 6px; height: 1.8px;
   background: var(--ink);
   border-radius: 2px;
-  transition: all 0.4s var(--ease-soft);
+  transition: transform 0.4s var(--ease-soft), opacity 0.4s var(--ease-soft), top 0.4s var(--ease-soft);
 }
 .nav-burger span:nth-child(1) { top: 12px; }
 .nav-burger span:nth-child(2) { top: 21px; }
@@ -569,7 +569,8 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-l);
-  clip-path: inset(0 round var(--radius-xl));
+  /* own layer, so overflow + radius clip the drifting picture on the GPU */
+  transform: translateZ(0);
 }
 .interlude-img {
   position: absolute;
@@ -578,6 +579,7 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   inset: 0;
   background-size: cover;
   background-position: center;
+  transform: scale(1.06);
   will-change: transform;
 }
 .interlude-frame::after {
@@ -590,9 +592,12 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
 }
 .interlude-quote {
   position: absolute;
-  left: 50%;
+  /* centred with margins, not translateX(-50%): the fade-in sets its own
+     transform, which wiped the centring and pushed the quote off the right */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
   bottom: clamp(2rem, 6vh, 4rem);
-  transform: translateX(-50%);
   z-index: 2;
   width: min(90%, 720px);
   text-align: center;
@@ -767,9 +772,14 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   position: absolute;
   left: 0; top: 0;
   width: 100%;
-  height: 0%;
+  height: 100%;
   background: linear-gradient(180deg, var(--gold), var(--ink-2));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.6s var(--ease-soft);
 }
+/* fallback: draws itself once when the timeline comes into view */
+.timeline.is-in .timeline-track-fill { transform: scaleY(1); }
 .timeline-item { position: relative; margin-bottom: 2.4rem; }
 .timeline-item:last-child { margin-bottom: 0; }
 .timeline-dot {
@@ -1175,8 +1185,7 @@ html[data-theme="dusk"] .theme-toggle .tt-night { opacity: 1; }
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  background: rgba(14, 20, 10, 0.92);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 20, 10, 0.94);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.4s var(--ease-soft);
@@ -1276,7 +1285,7 @@ body.no-scroll { overflow: hidden; }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html:not(.lenis) { scroll-behavior: auto; }
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
@@ -1286,4 +1295,61 @@ body.no-scroll { overflow: hidden; }
   [data-split] .ch-i { transform: none !important; }
   .interlude-img { transform: none !important; }
   .ground-glow { animation: none; }
+}
+
+/* ---------- Scroll-linked motion, run by the browser ----------
+   These used to be GSAP tweens recalculated in JavaScript on every scroll
+   event. As CSS scroll-driven animations they run on the compositor thread:
+   they cannot lag behind the scroll or stutter when the page is busy.
+   Browsers without support simply show the settled state. */
+@supports (animation-timeline: view()) {
+  /* hero parts as you leave it */
+  .hero-copy {
+    animation: hero-leave linear both;
+    animation-timeline: scroll(root);
+    animation-range: 12vh 100vh;
+  }
+  @keyframes hero-leave { to { transform: translateY(-50px); opacity: 0.12; } }
+
+  .portrait-orb {
+    animation: orb-leave linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+  @keyframes orb-leave { to { transform: translateY(-60px) scale(0.94); } }
+
+  /* interlude bands open and the picture drifts inside its frame */
+  .interlude { view-timeline-name: --band; }
+  .interlude-frame {
+    animation: band-open linear both;
+    animation-timeline: --band;
+    animation-range: entry 10% cover 45%;
+  }
+  @keyframes band-open {
+    from { transform: scale(0.84); opacity: 0.55; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .interlude-img {
+    animation: band-drift linear both;
+    animation-timeline: --band;
+  }
+  @keyframes band-drift {
+    from { transform: translateY(-2.5%) scale(1.06); }
+    to   { transform: translateY(2.5%)  scale(1.06); }
+  }
+
+  /* timeline line fills as you read down the entries */
+  .timeline { view-timeline-name: --journey; }
+  .timeline-track-fill,
+  .timeline.is-in .timeline-track-fill {
+    transition: none;
+    animation: rail-fill linear both;
+    animation-timeline: --journey;
+    animation-range: entry 25% exit 55%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy, .portrait-orb, .interlude-frame, .interlude-img { animation: none !important; }
+  .timeline-track-fill { transform: scaleY(1) !important; animation: none !important; }
 }

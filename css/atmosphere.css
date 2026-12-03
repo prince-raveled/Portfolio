@@ -16,17 +16,10 @@
    hidden, and fully disabled under prefers-reduced-motion.
    ========================================================= */
 
-/* --wind is a 0–1 gust strength driven by JS. Registering it lets it
-   interpolate smoothly instead of snapping between values. */
-@property --wind {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0.08;
-}
-html {
-  --wind: 0.08;
-  transition: --wind 2.6s cubic-bezier(.33, .68, .36, 1);
-}
+/* Wind used to be a registered custom property transitioned on <html>.
+   Because it inherited, every element on the page restyled on every frame of
+   a gust. Gusts are now Web Animations on just the two layers that move
+   (grass and dust), which run on the compositor and touch nothing else. */
 
 /* ---------------- Sky: cloud bands + light shafts ---------------- */
 .sky {
@@ -39,27 +32,25 @@ html {
 
 .cloud-band {
   position: absolute;
-  left: -60%;
-  width: 220%;
+  left: -70%;
+  width: 240%;
   height: 46vmin;
-  opacity: 0.5;
   background-repeat: repeat-x;
-  background-size: 44vmin 100%;
-  will-change: transform;
-  /* soft painted cloud shapes, not hard circles */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='200'%3E%3Cg fill='%23ffffff'%3E%3Cellipse cx='120' cy='120' rx='110' ry='42'/%3E%3Cellipse cx='190' cy='96' rx='76' ry='40'/%3E%3Cellipse cx='262' cy='120' rx='96' ry='36'/%3E%3Cellipse cx='330' cy='108' rx='60' ry='30'/%3E%3C/g%3E%3C/svg%3E");
-  filter: blur(14px);
+  background-position: 0 50%;
+  /* soft painted cloud shapes, blurred inside the image itself */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27560%27 height=%27280%27%3E%3Cfilter id=%27b%27 x=%27-20%25%27 y=%27-40%25%27 width=%27140%25%27 height=%27180%25%27%3E%3CfeGaussianBlur stdDeviation=%2714%27/%3E%3C/filter%3E%3Cg fill=%27%23ffffff%27 filter=%27url%28%23b%29%27%3E%3Cellipse cx=%27180%27 cy=%27160%27 rx=%27110%27 ry=%2742%27/%3E%3Cellipse cx=%27250%27 cy=%27136%27 rx=%2776%27 ry=%2740%27/%3E%3Cellipse cx=%27322%27 cy=%27160%27 rx=%2796%27 ry=%2736%27/%3E%3Cellipse cx=%27390%27 cy=%27148%27 rx=%2760%27 ry=%2730%27/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56vmin auto;
 }
-.cloud-band-1 { top: 4%;  opacity: 0.30; animation: cloud-drift 190s linear infinite; }
-.cloud-band-2 { top: 26%; opacity: 0.18; background-size: 62vmin 100%; filter: blur(22px); animation: cloud-drift 300s linear infinite reverse; }
-.cloud-band-3 { top: 58%; opacity: 0.12; background-size: 80vmin 100%; filter: blur(30px); animation: cloud-drift 420s linear infinite; }
+.cloud-band-1 { top: 4%;  opacity: 0.30; animation: cloud-drift-1 190s linear infinite; }
+.cloud-band-2 { top: 26%; opacity: 0.18; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27560%27 height=%27280%27%3E%3Cfilter id=%27b%27 x=%27-20%25%27 y=%27-40%25%27 width=%27140%25%27 height=%27180%25%27%3E%3CfeGaussianBlur stdDeviation=%2720%27/%3E%3C/filter%3E%3Cg fill=%27%23ffffff%27 filter=%27url%28%23b%29%27%3E%3Cellipse cx=%27180%27 cy=%27160%27 rx=%27110%27 ry=%2742%27/%3E%3Cellipse cx=%27250%27 cy=%27136%27 rx=%2776%27 ry=%2740%27/%3E%3Cellipse cx=%27322%27 cy=%27160%27 rx=%2796%27 ry=%2736%27/%3E%3Cellipse cx=%27390%27 cy=%27148%27 rx=%2760%27 ry=%2730%27/%3E%3C/g%3E%3C/svg%3E"); background-size: 78vmin auto; animation: cloud-drift-2 300s linear infinite reverse; }
+.cloud-band-3 { top: 58%; opacity: 0.12; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27560%27 height=%27280%27%3E%3Cfilter id=%27b%27 x=%27-20%25%27 y=%27-40%25%27 width=%27140%25%27 height=%27180%25%27%3E%3CfeGaussianBlur stdDeviation=%2724%27/%3E%3C/filter%3E%3Cg fill=%27%23ffffff%27 filter=%27url%28%23b%29%27%3E%3Cellipse cx=%27180%27 cy=%27160%27 rx=%27110%27 ry=%2742%27/%3E%3Cellipse cx=%27250%27 cy=%27136%27 rx=%2776%27 ry=%2740%27/%3E%3Cellipse cx=%27322%27 cy=%27160%27 rx=%2796%27 ry=%2736%27/%3E%3Cellipse cx=%27390%27 cy=%27148%27 rx=%2760%27 ry=%2730%27/%3E%3C/g%3E%3C/svg%3E"); background-size: 100vmin auto; animation: cloud-drift-3 420s linear infinite; }
 
-@keyframes cloud-drift {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(44vmin, 0, 0); }
-}
+/* each band travels exactly one tile per loop, so the wrap is seamless */
+@keyframes cloud-drift-1 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(56vmin, 0, 0); } }
+@keyframes cloud-drift-2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(78vmin, 0, 0); } }
+@keyframes cloud-drift-3 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100vmin, 0, 0); } }
 
-html[data-theme="dusk"] .cloud-band { opacity: 0.10; filter: blur(26px); }
+html[data-theme="dusk"] .cloud-band { opacity: 0.10; }
 html[data-theme="dusk"] .cloud-band-1 { opacity: 0.14; }
 
 /* light shafts raking across the page — warm sun by day, cool moon by dusk */
@@ -67,32 +58,31 @@ html[data-theme="dusk"] .cloud-band-1 { opacity: 0.14; }
   position: absolute;
   inset: -30% -10%;
   opacity: 0.5;
-  mix-blend-mode: soft-light;
   transform: rotate(14deg);
+  /* Feathered stops do the softening that a 26px blur and a blend mode used
+     to — both of which the GPU had to redo on every frame. */
   background: repeating-linear-gradient(
     100deg,
-    transparent 0 5vmin,
-    rgba(255, 250, 214, 0.55) 5vmin 7vmin,
-    transparent 7vmin 13vmin,
-    rgba(255, 246, 205, 0.32) 13vmin 15vmin,
-    transparent 15vmin 26vmin
+    transparent 0,
+    rgba(255, 250, 214, 0.20) 6vmin,
+    transparent 10vmin,
+    rgba(255, 246, 205, 0.12) 14vmin,
+    transparent 19vmin,
+    transparent 26vmin
   );
-  filter: blur(26px);
-  /* opacity only — moving a 26px-blurred full-screen layer would force a
-     re-rasterise every frame, where opacity stays on the compositor */
   will-change: opacity;
   animation: rays-breathe 17s ease-in-out infinite;
 }
 html[data-theme="dusk"] .sky-rays {
   opacity: 0.34;
-  mix-blend-mode: screen;
   background: repeating-linear-gradient(
     100deg,
-    transparent 0 6vmin,
-    rgba(178, 214, 255, 0.30) 6vmin 8vmin,
-    transparent 8vmin 16vmin,
-    rgba(150, 196, 245, 0.18) 16vmin 18vmin,
-    transparent 18vmin 30vmin
+    transparent 0,
+    rgba(178, 214, 255, 0.16) 7vmin,
+    transparent 12vmin,
+    rgba(150, 196, 245, 0.10) 17vmin,
+    transparent 22vmin,
+    transparent 30vmin
   );
 }
 @keyframes rays-breathe {
@@ -115,7 +105,7 @@ html[data-theme="dusk"] .sky-rays {
 .dust-drift {
   position: absolute;
   inset: 0;
-  transform: translate3d(calc(var(--wind) * 46px), 0, 0);
+  transform: translate3d(4px, 0, 0);
   will-change: transform;
 }
 .mote {
@@ -157,27 +147,32 @@ html[data-theme="dusk"] .mote {
 }
 /* moonlit grass reads pale against the dark ground, not near-black */
 html[data-theme="dusk"] .grass { color: #8dc79a; }
-/* The gust leans the whole field with ONE transform on the svg. Reading
-   var(--wind) inside each blade's keyframes meant all 46 blades restyled on
-   every frame of a gust; this is a single composited element instead, and a
-   field bending together is what wind actually looks like. */
+/* Blades are split across three stacked SVG layers. Each layer sways as one
+   composited plane with its own period, so the field still ripples out of
+   step — but nothing is repainted. Animating each <path> inside one SVG (the
+   old way) repainted the whole strip on every frame, forever. The gust leans
+   the wrapper on top of that, via a Web Animation from atmosphere.js. */
+.grass-gust {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom center;
+  transform: skewX(-0.5deg);
+  will-change: transform;
+}
 .grass svg {
+  position: absolute;
+  inset: 0;
   width: 100%; height: 100%;
   display: block;
   transform-origin: bottom center;
-  transform: skewX(calc(var(--wind) * -7deg));
+  animation: grass-sway 5.2s ease-in-out infinite;
   will-change: transform;
 }
-.blade {
-  transform-box: fill-box;
-  transform-origin: bottom center;
-  animation: blade-sway var(--dur, 5s) ease-in-out infinite;
-  animation-delay: var(--delay, 0s);
-}
-/* fixed-amplitude idle sway — the gust rides on top via the parent skew */
-@keyframes blade-sway {
-  0%, 100% { transform: rotate(-2.2deg); }
-  50%      { transform: rotate(2.4deg); }
+.grass svg:nth-child(2) { animation-duration: 6.6s; animation-delay: -2.1s; }
+.grass svg:nth-child(3) { animation-duration: 4.4s; animation-delay: -3.3s; }
+@keyframes grass-sway {
+  0%, 100% { transform: skewX(-2.4deg); }
+  50%      { transform: skewX(2.6deg); }
 }
 
 /* ---------------- Wind streaks ---------------- */
@@ -265,8 +260,8 @@ main > :first-child { margin-top: clamp(1.5rem, 3vw, 3rem); }
   animation: mark-turn 9s ease-in-out infinite;
 }
 @keyframes mark-turn {
-  0%, 100% { transform: rotate(calc(-4deg - var(--wind) * 10deg)); }
-  50%      { transform: rotate(calc(4deg + var(--wind) * 12deg)); }
+  0%, 100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
 }
 
 /* a soft vignette so the page reads like a painted frame */
@@ -275,10 +270,16 @@ main > :first-child { margin-top: clamp(1.5rem, 3vw, 3rem); }
   inset: 0;
   z-index: 997;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(46, 62, 34, 0.14) 100%);
+  /* paper grain lives in this same layer (it used to be a second full-screen
+     overlay), so the compositor blends one sheet over the page, not two */
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(46, 62, 34, 0.14) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%271 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.04 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23n%29%27/%3E%3C/svg%3E");
 }
 html[data-theme="dusk"] .vignette {
-  background: radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(0, 0, 0, 0.42) 100%);
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 46%, rgba(0, 0, 0, 0.42) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%27120%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%271 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.06 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url%28%23n%29%27/%3E%3C/svg%3E");
 }
 
 /* ---------------- Reduced motion ---------------- */
@@ -286,7 +287,7 @@ html[data-theme="dusk"] .vignette {
   .sky, .dust-container, .wind-streaks, .firefly, .grass { display: none; }
   .curtain { display: none; }
   .nav-mark svg { animation: none; }
-  .cloud-band, .sky-rays, .mote, .blade { animation: none !important; }
+  .cloud-band, .sky-rays, .mote, .grass svg { animation: none !important; }
 }
 
 /* the atmosphere is decoration — never let it cost a scroll */

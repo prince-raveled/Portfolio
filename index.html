@@ -52,7 +52,6 @@
 <div class="leaves-container" id="leaves"></div>
 <div class="soot-container" id="soots"></div>
 <div class="vignette" aria-hidden="true"></div>
-<div class="grain-overlay"></div>
 <div class="scroll-rail"><div class="scroll-rail-fill" id="scrollRail"></div></div>
 
 <!-- ======================= NAV ======================= -->
@@ -520,10 +519,7 @@
   <p class="lightbox-caption" id="lightboxCaption"></p>
 </div>
 
-<!-- motion libraries: smooth inertia scroll + scroll-linked animation -->
-<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<!-- no motion libraries: scrolling is native and scroll-linked motion is CSS -->
 <script defer src="js/atmosphere.js"></script>
 <script defer src="js/script.js"></script>
 </body>
