@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost in the forest · Prince Kumar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Caveat:wght@600&family=Nunito+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    display: grid; place-items: center; overflow: hidden;
+    font-family: "Nunito Sans", "Segoe UI", system-ui, sans-serif; color: #1f6b26; text-align: center; padding: 24px;
+    background:
+      radial-gradient(circle at 75% 18%, rgba(255, 248, 215, .9) 0 4%, rgba(255, 244, 200, .35) 12%, transparent 30%),
+      linear-gradient(170deg, #eaf2cf, #d7e6ad 60%, #c6dc96);
+  }
+  .kicker { font-family: "Caveat", cursive; font-size: 1.7rem; color: #b8842c; }
+  h1 { font-family: "Italiana", serif; font-weight: 400; font-size: clamp(4rem, 16vw, 9rem); line-height: 1; letter-spacing: .04em; }
+  p { max-width: 30em; margin: .8rem auto 0; color: #3d5c38; font-weight: 600; }
+  a {
+    display: inline-block; margin-top: 1.8rem; padding: .85rem 1.9rem; border-radius: 999px;
+    background: #1f6b26; color: #eef4dd; text-decoration: none; font-size: .74rem; font-weight: 800;
+    letter-spacing: .2em; text-transform: uppercase; transition: transform .35s cubic-bezier(.22,.68,.28,1);
+  }
+  a:hover { transform: translateY(-3px); }
+  .leaf { position: fixed; top: -40px; width: 22px; fill: #5f9d4b; opacity: .7; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translate(var(--x), 110vh) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .leaf { display: none; } }
+</style>
+</head>
+<body>
+  <main>
+    <p class="kicker">Hmm, this path ends here</p>
+    <h1>404</h1>
+    <p>This page wandered off into the forest. The trail back is right here.</p>
+    <a href="/">Back to the meadow</a>
+  </main>
+  <script>
+    for (let i = 0; i < 9; i++) {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "leaf"); s.setAttribute("aria-hidden", "true");
+      s.innerHTML = '<path d="M12 2C6 2 2 8 2 14c4 0 8-2 10-6 0 5-3 9-8 10 2 1 4 1 6 1 6 0 10-6 10-13 0-1.5-.3-3-1-4-1.8 1.2-3.9 2-6 2z"/>';
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+      s.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      s.style.animationDuration = 9 + Math.random() * 9 + "s";
+      s.style.animationDelay = -Math.random() * 14 + "s";
+      document.body.appendChild(s);
+    }
+  </script>
+</body>
+</html>

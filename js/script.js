@@ -758,3 +758,21 @@
     }, { passive: true });
   }
 })();
+
+/* Résumé menu: a <details>, so it works without script; this only closes it
+   on a click elsewhere or Escape, like any other menu. */
+(() => {
+  const menus = document.querySelectorAll(".resume-menu");
+  if (!menus.length) return;
+  document.addEventListener("click", (e) => {
+    menus.forEach((m) => { if (m.open && !m.contains(e.target)) m.open = false; });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    menus.forEach((m) => {
+      if (!m.open) return;
+      m.open = false;
+      m.querySelector("summary")?.focus();
+    });
+  });
+})();

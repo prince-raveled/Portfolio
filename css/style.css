@@ -1460,3 +1460,205 @@ html.theme-switching *::after { transition: none !important; }
   [data-split] .ch-i { opacity: 1 !important; }
   .timeline-track-fill { transform: scaleY(1) !important; animation: none !important; }
 }
+
+/* =========================================================
+   Proof, résumé, project links, grouped awards
+   ========================================================= */
+
+/* the hero's evidence, at a glance */
+.hero-proof {
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 0.6rem;
+}
+.hero-proof li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.95rem 0.72rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-s);
+}
+.hero-proof strong {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+.hero-proof span {
+  max-width: 11em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-mute);
+}
+/* the podium finish leads, in gold */
+.hero-proof li:first-child {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  background: color-mix(in srgb, var(--gold-soft) 70%, var(--panel));
+}
+.hero-proof li:first-child strong { color: var(--gold); }
+
+/* résumé: one button, two versions */
+.resume-menu { position: relative; }
+.resume-menu summary { list-style: none; cursor: pointer; }
+.resume-menu summary::-webkit-details-marker { display: none; }
+.resume-menu summary svg {
+  width: 14px; height: 14px;
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.3s var(--ease-soft);
+}
+.resume-menu[open] summary { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.resume-menu[open] summary svg { transform: rotate(180deg); }
+.resume-pop {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 30;
+  min-width: 260px;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.45rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-l);
+  animation: popIn 0.35s var(--ease-soft);
+}
+html[data-theme="dusk"] .resume-pop { background: var(--panel-2); }
+.resume-pop a {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  color: var(--ink);
+  transition: background 0.25s ease;
+}
+.resume-pop a:hover, .resume-pop a:focus-visible { background: var(--gold-soft); }
+.resume-pop strong { font-size: 0.86rem; font-weight: 800; }
+.resume-pop span { font-size: 0.74rem; font-weight: 600; color: var(--ink-mute); }
+@keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* what I'm working on right now */
+.hero-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+  padding: 0.45rem 1rem 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px dashed var(--line);
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.now-dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #4caf50; }
+/* the pulse is a scaled ring, so it stays on the compositor */
+.now-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: nowPulse 2.2s ease-out infinite;
+}
+@keyframes nowPulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(3.2); opacity: 0; } }
+
+/* skills: the creative card spans the row */
+.skills-grid .card-wide { grid-column: 1 / -1; }
+
+/* project links: live first, filled */
+.card-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.card-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition: transform 0.3s var(--ease-soft), background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+.card-links a:first-child { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.card-links a:hover { transform: translateY(-2px); background: var(--ink-2); border-color: var(--ink-2); color: var(--panel); }
+
+/* awards, grouped */
+.awards-group {
+  margin: 2.4rem 0 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.awards-group:first-of-type { margin-top: 0.4rem; }
+.verify {
+  margin-left: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--ink-2);
+  border-bottom: 1px dashed currentColor;
+}
+.verify:hover { color: var(--gold); }
+
+/* résumé links in the contact panel */
+.contact-resume {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+.contact-resume span {
+  margin-right: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-mute);
+}
+.contact-resume a {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink);
+  transition: transform 0.3s var(--ease-soft);
+}
+.contact-resume a:hover { transform: translateY(-2px); }
+
+@media (max-width: 720px) {
+  .hero-proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-proof span { max-width: none; }
+  .hero-now { font-size: 0.76rem; border-radius: 18px; }
+}
+
+/* The page-turn lift tilts each panel in perspective from its top edge. On a
+   tall panel (Projects), the still-tilted bottom projects thousands of pixels
+   below its real edge and stretched the scroll height. Clipping main (not
+   hidden: clip makes no scroll container, so view() timelines keep working)
+   stops that off-screen projection from counting as page length. */
+main { overflow: clip; overflow-clip-margin: 90px; }
+
+/* skills: two balanced columns (paired by length), creative across the row */
+.skills-grid { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+
+/* each hero row animates in and so becomes its own stacking layer; lift the
+   buttons row so the résumé menu opens over the rows that follow it */
+.hero-actions { position: relative; z-index: 6; }

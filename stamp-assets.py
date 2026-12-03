@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(ROOT, "index.html")
 
 # only stamp things that get swapped out; wallpapers never change
-STAMP = ("assets/portfolio-images/Certificate", "assets/photos/", "assets/web/")
+STAMP = ("assets/portfolio-images/Certificate", "assets/photos/", "assets/web/", "assets/resume/")
 
 
 def digest(rel_url):
