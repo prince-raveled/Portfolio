@@ -1,0 +1,5 @@
+# Files in the repo that the live site should not serve.
+stamp-assets.py
+README.md
+tmp/
+.claude/
