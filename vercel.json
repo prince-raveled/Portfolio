@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --prefix portfolio-3d",
+  "buildCommand": "npm run build --prefix portfolio-3d",
+  "outputDirectory": "portfolio-3d/dist",
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
