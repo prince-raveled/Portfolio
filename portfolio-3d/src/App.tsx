@@ -8,6 +8,7 @@ import { rig } from './rig'
 import { Loader } from './ui/Loader'
 import { Hud } from './ui/Hud'
 import { Grain } from './ui/Grain'
+import { ScrollBar } from './ui/ScrollBar'
 import { Hero, Journey, Inside, Recognition, Contact } from './ui/Sections'
 
 /**
@@ -47,6 +48,10 @@ export default function App() {
       <div className="scene" aria-hidden="true">
         <Canvas
             frameloop="never"
+            // Size the canvas by its layout box. Measured on screen, it caught the
+            // intro's 1.12x focus-in scale (see .scene in styles.css) partway, so the
+            // first screen came up zoomed and cropped until the first scroll re-measured it.
+            resize={{ offsetSize: true, scroll: false }}
             dpr={rig.mobile ? [1, 1.25] : [1, 1.6]}
             camera={{ position: [0.7, 0.55, 8.6], fov: 34, near: 0.1, far: 70 }}
             gl={{ antialias: false, stencil: false, toneMapping: THREE.ACESFilmicToneMapping, powerPreference: 'high-performance' }}
@@ -63,6 +68,7 @@ export default function App() {
       </div>
       <Hud />
       <Grain />
+      <ScrollBar />
       <main className="content">
         <Hero />
         <Journey />

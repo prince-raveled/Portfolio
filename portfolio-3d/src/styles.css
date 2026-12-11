@@ -23,6 +23,12 @@
   --accent-2: #c98a1e;
   --serif: 'Fraunces Variable', Georgia, serif;
   --sans: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the cell's own colours, for things that glow like it (signature, scrollbar) */
+  --sig-a: #1d6a43;
+  --sig-b: #2fa566;
+  --sig-shine: #b8f5d2;
+  --sig-glow: rgba(52, 199, 118, 0.8);
+  --sig-haze: rgba(120, 232, 170, 0.75);
   --rail: min(520px, 42vw);
   --m: clamp(14px, 2.2vh, 28px);
   color-scheme: light;
@@ -39,6 +45,11 @@ html[data-mode='gram'] {
   --chip: rgba(255, 250, 255, 0.65);
   --accent: #a8204f;
   --accent-2: #5a3a8f;
+  --sig-a: #4a2185;
+  --sig-b: #8150d6;
+  --sig-shine: #ead9ff;
+  --sig-glow: rgba(146, 90, 240, 0.8);
+  --sig-haze: rgba(196, 156, 255, 0.75);
 }
 html[data-mode='fluo'] {
   --ink: #eef2ff;
@@ -53,14 +64,27 @@ html[data-mode='fluo'] {
   --chip: rgba(143, 176, 255, 0.07);
   --accent: #8fb0ff;
   --accent-2: #ff6fa8;
+  --sig-a: #3dff8e;
+  --sig-b: #a6ffcc;
+  --sig-shine: #ffffff;
+  --sig-glow: rgba(61, 255, 142, 0.85);
+  --sig-haze: rgba(31, 191, 99, 0.7);
   color-scheme: dark;
 }
+/* registered so a mode switch fades the glow over instead of snapping */
+@property --sig-a { syntax: '<color>'; inherits: true; initial-value: #1d6a43; }
+@property --sig-b { syntax: '<color>'; inherits: true; initial-value: #2fa566; }
+@property --sig-shine { syntax: '<color>'; inherits: true; initial-value: #b8f5d2; }
+@property --sig-glow { syntax: '<color>'; inherits: true; initial-value: rgba(52, 199, 118, 0.8); }
+@property --sig-haze { syntax: '<color>'; inherits: true; initial-value: rgba(120, 232, 170, 0.75); }
+html { transition: --sig-a 0.9s ease, --sig-b 0.9s ease, --sig-shine 0.9s ease, --sig-glow 0.9s ease, --sig-haze 0.9s ease; }
 html, body, .tl-card, .work-body, .panel, .btn, .chips li, .work-facts li, .hud-nav a {
   transition: background-color 0.9s ease, color 0.9s ease, border-color 0.9s ease;
 }
 
 * { box-sizing: border-box; }
-html { background: var(--paper); }
+html { background: var(--paper); scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 /* nothing on this page is meant to be copied: no selection highlight while dragging the scene */
 body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 html.lenis, html.lenis body { height: auto; }
@@ -297,6 +321,58 @@ h2 em, .hero-title .it { font-style: italic; font-variation-settings: 'SOFT' 100
 .hero-stats strong { display: block; font-family: var(--serif); font-size: 40px; font-weight: 500; line-height: 1; font-variation-settings: 'SOFT' 100; }
 .hero-stats span { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .hud-scale span:last-child { text-transform: none; }
+
+/* ---------------------------------------------------------------- signature */
+.signature { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.sig {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 4px var(--sig-glow)) drop-shadow(0 0 16px var(--sig-haze));
+  animation: sig-breathe 3.6s ease-in-out infinite;
+}
+.sig-words {
+  font-family: var(--serif);
+  font-size: clamp(19px, 1.5vw, 25px);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  background: linear-gradient(100deg, var(--sig-a) 0%, var(--sig-b) 40%, var(--sig-shine) 50%, var(--sig-b) 60%, var(--sig-a) 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sig-shine 7s ease-in-out infinite;
+}
+.sig-star { width: 15px; height: 15px; fill: var(--sig-b); animation: sig-twinkle 3.6s ease-in-out infinite; }
+@keyframes sig-shine { 0%, 15% { background-position: 100% 0; } 55%, 100% { background-position: 0 0; } }
+@keyframes sig-breathe {
+  0%, 100% { filter: drop-shadow(0 0 4px var(--sig-glow)) drop-shadow(0 0 16px var(--sig-haze)); }
+  50% { filter: drop-shadow(0 0 7px var(--sig-glow)) drop-shadow(0 0 30px var(--sig-haze)); }
+}
+@keyframes sig-twinkle { 0%, 100% { transform: scale(0.85) rotate(0deg); } 50% { transform: scale(1.1) rotate(45deg); } }
+
+/* ---------------------------------------------------------------- scrollbar */
+.sbar { position: fixed; top: 10px; right: 2px; bottom: 10px; z-index: 30; width: 14px; opacity: 0.5; transition: opacity 0.5s ease; }
+.sbar::before { content: ''; position: absolute; top: 0; right: 5px; bottom: 0; width: 2px; border-radius: 2px; background: var(--line); opacity: 0; transition: opacity 0.4s ease; }
+.sbar:hover, .sbar.is-active, .sbar.is-drag { opacity: 1; }
+.sbar:hover::before, .sbar.is-drag::before { opacity: 1; }
+.sbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--sig-b), var(--sig-a));
+  box-shadow: 0 0 6px var(--sig-glow), 0 0 14px var(--sig-haze);
+  cursor: grab;
+  transition: width 0.2s ease, right 0.2s ease;
+}
+.sbar:hover .sbar-thumb, .sbar.is-drag .sbar-thumb { right: 3px; width: 6px; }
+.sbar.is-drag .sbar-thumb { cursor: grabbing; }
+html.is-loading .sbar { opacity: 0; }
 .scroll-cue {
   position: fixed;
   left: 50%;
@@ -525,6 +601,11 @@ h2 em, .hero-title .it { font-style: italic; font-variation-settings: 'SOFT' 100
   .hero .eyebrow { display: none; }
   .hero-stats { position: static; transform: none; text-align: left; grid-auto-flow: column; justify-content: start; gap: 22px; margin-top: 22px; }
   .hero-stats strong { font-size: 28px; }
+  /* the foot of the opening screen, below the stats, among the flagella */
+  .signature { left: 50%; top: auto; bottom: calc(var(--m) * 0.55); transform: translateX(-50%); }
+  .sig-words { font-size: 17px; }
+  .sbar { pointer-events: none; width: 8px; right: 1px; }
+  .sbar-thumb { right: 2px; width: 3px; }
   .section-head, .timeline, .works, .panel { margin-right: auto; margin-left: auto; }
   .journey::before { display: none; }
   .tl { min-height: 110vh; padding-top: 0; }
@@ -537,7 +618,7 @@ h2 em, .hero-title .it { font-style: italic; font-variation-settings: 'SOFT' 100
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .grain, .scroll-cue-track span, .pulse::after, .wash { animation: none; }
+  .grain, .scroll-cue-track span, .pulse::after, .wash, .sig, .sig-words, .sig-star { animation: none; }
   .scene { transition: none; }
   * { transition-duration: 0.01ms !important; }
 }

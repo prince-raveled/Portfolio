@@ -28,6 +28,35 @@ function scrollToId(id: string) {
 
 /* ------------------------------------------------------------------ hero */
 
+/**
+ * A small glowing line under the cell saying it was made here, by hand. Its
+ * glow takes the cell's own colour in each mode. On desktop the scene moves it
+ * every frame to sit just below the cell (see SignatureAnchor); on a phone it
+ * rests at the foot of the opening screen, among the flagella.
+ */
+function Signature({ show }: { show: boolean }) {
+  return (
+    <div
+      className="signature"
+      ref={(el) => {
+        rig.signature = el
+      }}
+    >
+      <motion.span
+        className="sig"
+        initial={{ opacity: 0, y: 10 }}
+        animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+        transition={{ delay: 1.4, duration: 1.3, ease: EASE }}
+      >
+        <svg className="sig-star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" />
+        </svg>
+        <span className="sig-words">Handcrafted by me</span>
+      </motion.span>
+    </div>
+  )
+}
+
 export function Hero() {
   const ref = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -85,6 +114,7 @@ export function Hero() {
             </motion.li>
           ))}
         </motion.ul>
+        <Signature show={ready} />
       </motion.div>
       <motion.div className="scroll-cue" style={{ opacity: cue }} aria-hidden="true">
         <span className="scroll-cue-track">

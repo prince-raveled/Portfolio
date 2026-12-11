@@ -67,6 +67,11 @@ export function startScroll() {
     else target.scrollIntoView({ block: 'start' })
   }
 
+  rig.scrollToY = (y, immediate = false) => {
+    if (lenis) lenis.scrollTo(y, immediate ? { immediate: true } : { duration: 1.1 })
+    else window.scrollTo({ top: y })
+  }
+
   let raf = 0
   let lastY = window.scrollY
   let lastT = performance.now()
@@ -86,7 +91,7 @@ export function startScroll() {
     rig.pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
     rig.pointerSeen = true
     const el = e.target as Element | null
-    rig.overUI = !!el?.closest?.('a, button, .tl-card, .work, .panel, .contact-inner, .hero-row, .hero-stats, .section-head, .dive, .hud-nav, .hud-name')
+    rig.overUI = !!el?.closest?.('a, button, .tl-card, .work, .panel, .contact-inner, .hero-row, .hero-stats, .section-head, .dive, .hud-nav, .hud-name, .sbar')
   }
   window.addEventListener('pointermove', onMove, { passive: true })
 

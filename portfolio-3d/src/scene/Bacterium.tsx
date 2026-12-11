@@ -567,6 +567,7 @@ export function Bacterium() {
 
   useEffect(() => {
     handles.root = root.current
+    handles.body = bodyMesh.current
   }, [])
 
   // poke on press over the body; jump to the timeline entry under a sticker

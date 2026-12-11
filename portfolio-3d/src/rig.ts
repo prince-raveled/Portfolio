@@ -56,6 +56,10 @@ export const rig = {
     (window.matchMedia?.('(pointer: coarse)').matches === true || window.innerWidth <= 720),
   /** Smooth-scroll to a page element; set once Lenis starts. */
   scrollTo: (_target: HTMLElement | number) => {},
+  /** Scroll to a page position, at once or smoothly (the custom scrollbar). */
+  scrollToY: (y: number, _immediate?: boolean) => window.scrollTo(0, y),
+  /** The hero's signature; on desktop the scene pins it under the cell each frame. */
+  signature: null as HTMLElement | null,
 }
 
 /** Switch microscope mode: scene palettes ease over, page colours follow. */
@@ -74,6 +78,8 @@ if (typeof document !== 'undefined') document.documentElement.dataset.mode = rig
 /** Scene handles the camera rig needs from the bacterium, filled on mount. */
 export const handles = {
   root: null as THREE.Object3D | null,
+  /** The cell body mesh itself (inside the squash-and-stretch group). */
+  body: null as THREE.Mesh | null,
   /** One per timeline sticker: the sticker centre and a point out along its normal. */
   stickers: [] as { anchor: THREE.Object3D; mount: THREE.Object3D }[],
   /** The chromosome's centre line, in the bacterium's local space. */

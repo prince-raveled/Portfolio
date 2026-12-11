@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { Bacterium } from './Bacterium'
 import { Drifters } from './Drifters'
 import { CameraRig } from './CameraRig'
+import { SignatureAnchor } from './SignatureAnchor'
 import { Post } from './Post'
 import { look, stepLook } from './look'
 import { rig } from '../rig'
@@ -110,6 +111,7 @@ export function Stage() {
       <Sparkles count={rig.mobile ? 50 : 110} scale={[16, 8, 12]} size={2.6} speed={0.25} opacity={0.55} color="#fff7e0" />
 
       <CameraRig />
+      <SignatureAnchor />
       <Post />
     </>
   )

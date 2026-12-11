@@ -2,6 +2,8 @@
 
 Live: https://princeportfolio2026.vercel.app/
 
+The 3D bacterium at the heart of the site was handcrafted in code by me on **11 December 2026**.
+
 ```
 .
 ├── portfolio-3d/     the live site: a 3D microscope portfolio (React Three Fiber)
