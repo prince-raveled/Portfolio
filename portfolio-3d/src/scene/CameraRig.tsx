@@ -73,8 +73,11 @@ export function CameraRig() {
 
     // -1 → index 0: the hero
     const hero = shots[0]
-    hero.pos.set(0.7, 0.5, 9.6 * (rig.mobile ? 1.6 : 1))
-    hero.focus.set(0.35, rig.mobile ? -0.15 : -1.05, 0)
+    // On a phone the cell stands upright here (see Bacterium) so its whole
+    // length, flagella included, fits the tall screen above and behind the title.
+    hero.pos.set(0.7, 0.5, 9.6 * (rig.mobile ? 1.75 : 1))
+    if (rig.mobile) hero.focus.set(-0.3, -1.9, 0)
+    else hero.focus.set(0.35, -1.05, 0)
     hero.bokeh = 1.6
     hero.range = 3.6
     hero.arc = 1.2
@@ -135,8 +138,9 @@ export function CameraRig() {
     // contact: framed like the hero (the cell above, the words below), seen
     // from lower and to the left so the ending is not a copy of the opening
     const end = shots[T + P + 2]
-    end.pos.set(-1.6, -0.5, 9.4 * (rig.mobile ? 1.6 : 1))
-    end.focus.set(0.5, rig.mobile ? -0.15 : -1.15, 0)
+    end.pos.set(-1.6, -0.5, 9.4 * (rig.mobile ? 1.75 : 1))
+    if (rig.mobile) end.focus.set(-0.3, -1.9, 0)
+    else end.focus.set(0.5, -1.15, 0)
     end.bokeh = 1.6
     end.range = 3.6
     end.arc = 0.6
@@ -176,7 +180,10 @@ export function CameraRig() {
     const shift = THREE.MathUtils.lerp(A.shift, B.shift, e)
     // On a phone the text fills the lower part of the screen, so lift every
     // subject into the top third instead of pushing it sideways.
-    const lift = rig.mobile ? 0.17 : 0
+    // ...except the upright first and last shots, which are already framed for it
+    const ends = THREE.MathUtils.clamp(1 - (rig.s + 1) / 0.65, 0, 1) + THREE.MathUtils.clamp((rig.s - (T + P + 0.35)) / 0.65, 0, 1)
+    rig.upright = rig.mobile ? THREE.MathUtils.smoothstep(Math.min(1, ends), 0, 1) : 0
+    const lift = rig.mobile ? 0.17 * (1 - rig.upright) : 0
 
     // orientation: look at the focus, then slide sideways for framing
     v.m.lookAt(v.pos, focus, camera.up)

@@ -4,7 +4,7 @@ import type { Sticker } from '../data/content'
 /*
  * Draws one sticker as die-cut vinyl: a white cut border, a coloured face, a
  * small glyph and one or two lines of type, onto a canvas used as a texture.
- * Fonts must already be loaded (see App), or the canvas falls back silently.
+ * It repaints itself once the page fonts have loaded.
  */
 const SIZE = 512
 const SCALE = 2 // drawn at 1024px so close-ups stay crisp
@@ -160,62 +160,76 @@ export function makeStickerTexture(st: Sticker) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE * SCALE
   const ctx = canvas.getContext('2d')!
-  ctx.scale(SCALE, SCALE)
+  const draw = () => {
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0)
+    ctx.clearRect(0, 0, SIZE, SIZE)
 
-  // die-cut white border with a soft drop shadow
-  ctx.save()
-  ctx.shadowColor = 'rgba(30, 40, 30, 0.35)'
-  ctx.shadowBlur = 14
-  ctx.shadowOffsetY = 4
-  shapePath(ctx, st.shape, 14)
-  ctx.fillStyle = '#fbfaf5'
-  ctx.fill()
-  ctx.restore()
+    // die-cut white border with a soft drop shadow
+    ctx.save()
+    ctx.shadowColor = 'rgba(30, 40, 30, 0.35)'
+    ctx.shadowBlur = 14
+    ctx.shadowOffsetY = 4
+    shapePath(ctx, st.shape, 14)
+    ctx.fillStyle = '#fbfaf5'
+    ctx.fill()
+    ctx.restore()
 
-  // coloured face
-  shapePath(ctx, st.shape, 34)
-  ctx.fillStyle = st.fill
-  ctx.fill()
+    // coloured face
+    shapePath(ctx, st.shape, 34)
+    ctx.fillStyle = st.fill
+    ctx.fill()
 
-  // a faint print grain so the face is not a flat fill
-  ctx.save()
-  shapePath(ctx, st.shape, 34)
-  ctx.clip()
-  for (let i = 0; i < 1400; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`
-    ctx.fillRect(Math.random() * SIZE, Math.random() * SIZE, 2, 2)
-  }
-  // a glossy sweep across the top
-  const g = ctx.createLinearGradient(0, 0, SIZE, SIZE)
-  g.addColorStop(0, 'rgba(255,255,255,0.28)')
-  g.addColorStop(0.45, 'rgba(255,255,255,0)')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, SIZE, SIZE)
-  ctx.restore()
+    // a faint print grain so the face is not a flat fill
+    ctx.save()
+    shapePath(ctx, st.shape, 34)
+    ctx.clip()
+    for (let i = 0; i < 1400; i++) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`
+      ctx.fillRect(Math.random() * SIZE, Math.random() * SIZE, 2, 2)
+    }
+    // a glossy sweep across the top
+    const g = ctx.createLinearGradient(0, 0, SIZE, SIZE)
+    g.addColorStop(0, 'rgba(255,255,255,0.28)')
+    g.addColorStop(0.45, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, SIZE, SIZE)
+    ctx.restore()
 
-  const pill = st.shape === 'pill'
-  const c = SIZE / 2
-  if (st.glyph) glyph(ctx, st.glyph, pill ? c - 150 : c, pill ? c : c - 86, pill ? 120 : 112, st.ink)
+    const pill = st.shape === 'pill'
+    const c = SIZE / 2
+    if (st.glyph) glyph(ctx, st.glyph, pill ? c - 150 : c, pill ? c : c - 86, pill ? 120 : 112, st.ink)
 
-  ctx.fillStyle = st.ink
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  const tx = pill ? c + 50 : c
-  const [first, ...rest] = st.lines
-  let size = pill ? 76 : 84
-  ctx.font = `700 ${size}px "Fraunces Variable", Georgia, serif`
-  while (ctx.measureText(first).width > (pill ? 250 : 330) && size > 40) {
-    size -= 4
+    ctx.fillStyle = st.ink
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const tx = pill ? c + 50 : c
+    const [first, ...rest] = st.lines
+    let size = pill ? 76 : 84
     ctx.font = `700 ${size}px "Fraunces Variable", Georgia, serif`
+    while (ctx.measureText(first).width > (pill ? 250 : 330) && size > 40) {
+      size -= 4
+      ctx.font = `700 ${size}px "Fraunces Variable", Georgia, serif`
+    }
+    ctx.fillText(first, tx, pill ? c - 22 : c + 30)
+    ctx.font = `700 ${pill ? 34 : 38}px "Manrope Variable", system-ui, sans-serif`
+    rest.forEach((line, i) => {
+      ctx.fillText(line.toUpperCase(), tx, (pill ? c + 40 : c + 96) + i * 40)
+    })
   }
-  ctx.fillText(first, tx, pill ? c - 22 : c + 30)
-  ctx.font = `700 ${pill ? 34 : 38}px "Manrope Variable", system-ui, sans-serif`
-  rest.forEach((line, i) => {
-    ctx.fillText(line.toUpperCase(), tx, (pill ? c + 40 : c + 96) + i * 40)
-  })
+  draw()
 
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
+  // Drawn at once with whatever font is available, so the scene never waits
+  // on the web fonts; repainted the moment they arrive.
+  if (!document.fonts.check('700 80px "Fraunces Variable"')) {
+    Promise.all([document.fonts.load('700 80px "Fraunces Variable"'), document.fonts.load('700 36px "Manrope Variable"')])
+      .then(() => {
+        draw()
+        tex.needsUpdate = true
+      })
+      .catch(() => undefined)
+  }
   return tex
 }

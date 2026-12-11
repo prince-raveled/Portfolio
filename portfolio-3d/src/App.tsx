@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Suspense, useEffect, useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Stage } from './scene/Stage'
 import { startScroll } from './scroll'
@@ -9,37 +9,43 @@ import { Hud } from './ui/Hud'
 import { Grain } from './ui/Grain'
 import { Hero, Journey, Inside, Recognition, Contact } from './ui/Sections'
 
-/** Marks the scene ready after it has drawn a few frames, so the loader lifts
- *  onto a scene whose shaders have compiled rather than onto a stutter. */
-function ReadyWatch() {
+/**
+ * Starts the render loop only after every scene shader has compiled, using the
+ * browser's parallel compiler (KHR_parallel_shader_compile) where it exists.
+ * Compiling on the first frames instead froze phones for seconds. Then the
+ * scene is marked ready after a few smooth frames and the intro lifts.
+ */
+function Warmup() {
+  const { gl, scene, camera, setFrameloop } = useThree()
   const frames = useRef(0)
+  useEffect(() => {
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      setFrameloop('always')
+    }
+    // never wait forever: start anyway after a few seconds
+    const timeout = setTimeout(start, 4000)
+    gl.compileAsync(scene, camera).then(start, start)
+    return () => clearTimeout(timeout)
+  }, [gl, scene, camera, setFrameloop])
   useFrame(() => {
     frames.current++
-    if (frames.current === 24) rig.ready = true
+    if (frames.current === 6) rig.ready = true
   })
   return null
 }
 
 export default function App() {
-  // Sticker textures are drawn with the page fonts, so wait for them first.
-  const [fontsReady, setFontsReady] = useState(false)
-  useEffect(() => {
-    Promise.all([
-      document.fonts.load('700 80px "Fraunces Variable"'),
-      document.fonts.load('700 36px "Manrope Variable"'),
-    ])
-      .catch(() => undefined)
-      .then(() => setFontsReady(true))
-  }, [])
-
   useEffect(() => startScroll(), [])
 
   return (
     <>
       <Loader />
       <div className="scene" aria-hidden="true">
-        {fontsReady && (
-          <Canvas
+        <Canvas
+            frameloop="never"
             dpr={rig.mobile ? [1, 1.25] : [1, 1.6]}
             camera={{ position: [0.7, 0.55, 8.6], fov: 34, near: 0.1, far: 70 }}
             gl={{ antialias: false, stencil: false, toneMapping: THREE.ACESFilmicToneMapping, powerPreference: 'high-performance' }}
@@ -49,10 +55,9 @@ export default function App() {
           >
             <Suspense fallback={null}>
               <Stage />
-              <ReadyWatch />
+              <Warmup />
             </Suspense>
           </Canvas>
-        )}
       </div>
       <Hud />
       <Grain />

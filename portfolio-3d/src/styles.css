@@ -280,11 +280,13 @@ h2 em, .hero-title .it { font-style: italic; font-variation-settings: 'SOFT' 100
 .hero-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 40px; margin-top: 26px; }
 .hero-lede { max-width: 46ch; margin: 0; font-size: clamp(16px, 1.25vw, 19px); color: var(--ink-2); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Anchored a fixed distance above the buttons (hero padding + button height +
+   a gap), not centred on the screen: centred, they slid into the buttons on
+   short windows and zoomed-in tabs. */
 .hero-stats {
   position: absolute;
   right: calc(var(--m) + 56px);
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: calc(var(--m) + 150px + 45px + 34px);
   display: grid;
   gap: 18px;
   margin: 0;

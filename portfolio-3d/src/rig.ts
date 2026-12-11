@@ -37,6 +37,8 @@ export const rig = {
   hoveredSticker: -1,
   /** Whether the pointer is over a text panel, button or link (not the scene). */
   overUI: false,
+  /** 0..1: on a phone, how far the cell is turned upright (first and last screens). */
+  upright: 0,
   /** Whether the camera is currently inside the cell. */
   inside: false,
   /** Whether the pointer is over the bacterium's body. */

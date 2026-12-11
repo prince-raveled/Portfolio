@@ -638,7 +638,8 @@ export function Bacterium() {
     L.pitch = THREE.MathUtils.damp(L.pitch, -py * 0.1, 2.5, dt)
     L.lean = THREE.MathUtils.damp(L.lean, THREE.MathUtils.clamp(rig.velocity / 4000, -0.12, 0.12), 3, dt)
     root.current.position.y = Math.sin(t * 0.8) * 0.07
-    root.current.rotation.set(L.pitch + L.lean, -0.35 + L.yaw + Math.sin(t * 0.3) * 0.04, Math.sin(t * 0.5) * 0.035)
+    // on a phone the cell stands up on the first and last screens (rig.upright)
+    root.current.rotation.set(L.pitch + L.lean, -0.35 + L.yaw + Math.sin(t * 0.3) * 0.04, Math.sin(t * 0.5) * 0.035 + rig.upright * 1.3)
 
     // --- eyes: aim at the pointer in screen space, cross when it comes close
     const b = blink.current

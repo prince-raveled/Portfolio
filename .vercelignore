@@ -1,5 +1,7 @@
-# Files in the repo that the live site should not serve.
-stamp-assets.py
+# Files in the repo that the live site should not serve or upload.
 README.md
+classic/stamp-assets.py
 tmp/
 .claude/
+portfolio-3d/node_modules/
+portfolio-3d/dist/
