@@ -72,15 +72,25 @@ function Lighting() {
 
 export function Stage() {
   const setDpr = useThree((s) => s.setDpr)
+  // Every resolution change reallocates all the render targets and stalls a
+  // frame or more, so it may sharpen once and back off once, never flip-flop.
+  const res = useRef<'start' | 'up' | 'down'>('start')
   return (
     <>
       {/* sharpen when the machine keeps up, back off when it doesn't */}
       <PerformanceMonitor
         bounds={() => [50, 58]}
-        onIncline={() => setDpr(Math.min(window.devicePixelRatio, rig.mobile ? 1.5 : 2))}
-        onDecline={() => setDpr(1)}
-        flipflops={3}
-        onFallback={() => setDpr(1)}
+        onIncline={() => {
+          if (res.current !== 'start') return
+          res.current = 'up'
+          setDpr(Math.min(window.devicePixelRatio, rig.mobile ? 1.5 : 2))
+        }}
+        onDecline={() => {
+          if (res.current === 'down') return
+          res.current = 'down'
+          setDpr(1)
+        }}
+        flipflops={Infinity}
       />
       <Sky />
       <Lighting />

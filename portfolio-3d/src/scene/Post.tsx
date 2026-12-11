@@ -37,8 +37,14 @@ export function Post() {
     e.cocMaterial.focusRange = Math.max(0.05, dof.range)
   })
   return (
-    <EffectComposer multisampling={0} stencilBuffer={false}>
-      <DepthOfField ref={dofRef} target={[0.3, 0, 0]} focusRange={3} bokehScale={3} height={rig.mobile ? 360 : 540} />
+    <EffectComposer
+      multisampling={0}
+      stencilBuffer={false}
+      ref={(c) => {
+        if (import.meta.env.DEV && c) (window as unknown as { __composer: unknown }).__composer = c
+      }}
+    >
+      <DepthOfField ref={dofRef} target={[0.3, 0, 0]} focusRange={3} bokehScale={3} height={rig.mobile ? 360 : 432} />
       <Bloom ref={bloomRef} intensity={0.45} luminanceThreshold={0.9} luminanceSmoothing={0.2} mipmapBlur />
       <BrightnessContrast ref={toneRef} brightness={0} contrast={0} />
       <Vignette offset={0.28} darkness={0.5} />

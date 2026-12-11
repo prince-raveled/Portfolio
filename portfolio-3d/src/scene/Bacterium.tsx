@@ -102,6 +102,16 @@ type MembraneUniforms = {
   uRippleAt: { value: THREE.Vector3 }
 }
 
+/**
+ * What the membrane refracts is rendered at this fraction of the screen size
+ * (see App, renderer.transmissionResolutionScale): a quarter of the pixels.
+ * The membrane already reads that image blurred, about one mip level down, so
+ * the sampling below is shifted by the same amount to keep it looking alike.
+ */
+export const transmissionScale = { value: 0.5 }
+
+const TRANSMISSION_LOD = 'float lod = log2( transmissionSamplerSize.x ) * applyIorToRoughness( roughness, ior );'
+
 function useMembraneMaterial(uniforms: MembraneUniforms) {
   return useMemo(() => {
     const m = new THREE.MeshPhysicalMaterial({
@@ -123,7 +133,7 @@ function useMembraneMaterial(uniforms: MembraneUniforms) {
       specularIntensity: 0.6,
     })
     m.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms)
+      Object.assign(shader.uniforms, uniforms, { uTransScale: transmissionScale })
       shader.vertexShader = shader.vertexShader
         .replace(
           '#include <common>',
@@ -148,8 +158,17 @@ function useMembraneMaterial(uniforms: MembraneUniforms) {
       // mottle breaks up the flat colour.
       shader.fragmentShader = shader.fragmentShader
         .replace(
+          '#include <transmission_pars_fragment>',
+          THREE.ShaderChunk.transmission_pars_fragment.replace(
+            TRANSMISSION_LOD,
+            // the blur the full-size image would get, measured in full-size mip levels
+            'float lod = log2( transmissionSamplerSize.x / uTransScale ) * applyIorToRoughness( roughness, ior ) + log2( uTransScale );',
+          ),
+        )
+        .replace(
           '#include <common>',
           `#include <common>
+           uniform float uTransScale;
            varying vec3 vObj;
            float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
            float vnoise(vec3 x){

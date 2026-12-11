@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Stage } from './scene/Stage'
+import { transmissionScale } from './scene/Bacterium'
 import { startScroll } from './scroll'
 import { rig } from './rig'
 import { Loader } from './ui/Loader'
@@ -50,7 +51,8 @@ export default function App() {
             camera={{ position: [0.7, 0.55, 8.6], fov: 34, near: 0.1, far: 70 }}
             gl={{ antialias: false, stencil: false, toneMapping: THREE.ACESFilmicToneMapping, powerPreference: 'high-performance' }}
             onCreated={(state) => {
-              if (import.meta.env.DEV) (window as unknown as { __three: unknown }).__three = state
+              state.gl.transmissionResolutionScale = transmissionScale.value
+              if (import.meta.env.DEV) Object.assign(window, { __three: state, __transScale: transmissionScale })
             }}
           >
             <Suspense fallback={null}>
