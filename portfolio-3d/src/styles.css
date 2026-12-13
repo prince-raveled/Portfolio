@@ -458,6 +458,9 @@ html.is-loading .sbar { opacity: 0; }
 .work {
   position: relative;
   min-height: 100vh;
+  /* inside the min-height, so it only adds space when a project is taller
+     than the screen and would otherwise butt against the next one */
+  padding-bottom: clamp(96px, 22vh, 200px);
 }
 .work-body {
   padding: 20px 20px 22px;
