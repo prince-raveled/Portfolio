@@ -237,7 +237,7 @@ export function Inside() {
           Now, let&rsquo;s go <em>inside.</em>
         </motion.h2>
         <motion.p className="section-sub" variants={item}>
-          Six projects, read along the chromosome.
+          Five projects, read along the chromosome.
         </motion.p>
       </motion.div>
       <div className="works">

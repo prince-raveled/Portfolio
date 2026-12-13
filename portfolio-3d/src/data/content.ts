@@ -166,17 +166,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    year: '2026 · Research pipeline',
-    name: 'ML-GutTIC',
-    kind: 'Cross-cohort ML for disease-associated gut microbes',
-    summary:
-      'Asks whether a microbiome signal still holds in a cohort the model has never seen, with leakage-safe nested cross-validation.',
-    facts: ['10 classifiers, 5 seeds, leave-one-study-out', 'AUROC 0.84 pooled, ≤ 0.72 on an unseen cohort', 'Cohort explained 23% of variation, disease 1.7%'],
-    stack: 'Python · R · scikit-learn · SHAP · MMUPHin',
-    image: 'works/proj-mlguttic.jpg',
-    links: [{ label: 'Code', href: 'https://github.com/prince-raveled/ML-GutTIC' }],
-  },
-  {
     year: 'Since 2025 · ongoing',
     name: 'Gut Metagenome Pipeline',
     kind: 'Shotgun metagenomics on Linux/HPC',
